@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,16 +8,27 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Settings = () => {
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [smsNotifications, setSmsNotifications] = useState(false);
   const [systemUpdates, setSystemUpdates] = useState(true);
+  const [theme, setTheme] = useState("light");
+  const [language, setLanguage] = useState("en");
+  const [autoLogout, setAutoLogout] = useState("30");
   const [isSaving, setIsSaving] = useState(false);
+
+  // Check if user is admin
+  const isAdmin = user?.role === 'admin';
 
   const handleSavePassword = async () => {
     if (newPassword !== confirmPassword) {
@@ -40,6 +51,8 @@ const Settings = () => {
       setNewPassword("");
       setConfirmPassword("");
       setIsSaving(false);
+      // Redirect back to profile page
+      navigate('/profile');
     }, 1000);
   };
 
@@ -52,6 +65,22 @@ const Settings = () => {
         description: "Your notification preferences have been updated.",
       });
       setIsSaving(false);
+      // Redirect back to profile page
+      navigate('/profile');
+    }, 1000);
+  };
+
+  const handleSaveSystemSettings = async () => {
+    setIsSaving(true);
+    // Simulate API call
+    setTimeout(() => {
+      toast({
+        title: "System settings saved",
+        description: "Your system preferences have been updated.",
+      });
+      setIsSaving(false);
+      // Redirect back to profile page
+      navigate('/profile');
     }, 1000);
   };
 
@@ -64,6 +93,7 @@ const Settings = () => {
           <TabsList className="mb-4 w-full max-w-md">
             <TabsTrigger value="account" className="flex-1">Account</TabsTrigger>
             <TabsTrigger value="notifications" className="flex-1">Notifications</TabsTrigger>
+            {isAdmin && <TabsTrigger value="system" className="flex-1">System</TabsTrigger>}
           </TabsList>
           
           <TabsContent value="account">
@@ -172,6 +202,68 @@ const Settings = () => {
               </CardFooter>
             </Card>
           </TabsContent>
+          
+          {isAdmin && (
+            <TabsContent value="system">
+              <Card>
+                <CardHeader>
+                  <CardTitle>System Settings</CardTitle>
+                  <CardDescription>
+                    Configure system-wide settings (Admin only)
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="theme">System Theme</Label>
+                    <Select value={theme} onValueChange={setTheme}>
+                      <SelectTrigger id="theme">
+                        <SelectValue placeholder="Select theme" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="light">Light</SelectItem>
+                        <SelectItem value="dark">Dark</SelectItem>
+                        <SelectItem value="system">System Default</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="grid gap-2">
+                    <Label htmlFor="language">Default Language</Label>
+                    <Select value={language} onValueChange={setLanguage}>
+                      <SelectTrigger id="language">
+                        <SelectValue placeholder="Select language" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="en">English</SelectItem>
+                        <SelectItem value="sw">Swahili</SelectItem>
+                        <SelectItem value="fr">French</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="grid gap-2">
+                    <Label htmlFor="auto-logout">Auto Logout Time (minutes)</Label>
+                    <Select value={autoLogout} onValueChange={setAutoLogout}>
+                      <SelectTrigger id="auto-logout">
+                        <SelectValue placeholder="Select time" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="15">15 minutes</SelectItem>
+                        <SelectItem value="30">30 minutes</SelectItem>
+                        <SelectItem value="60">60 minutes</SelectItem>
+                        <SelectItem value="120">2 hours</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </CardContent>
+                <CardFooter className="justify-end">
+                  <Button onClick={handleSaveSystemSettings} disabled={isSaving}>
+                    {isSaving ? "Saving..." : "Save System Settings"}
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </AppShell>

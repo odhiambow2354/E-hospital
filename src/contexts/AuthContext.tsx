@@ -1,6 +1,6 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User, UserRole } from '@/types';
+import { User, UserRole, Notification } from '@/types';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from "@/components/ui/use-toast";
 
@@ -12,9 +12,33 @@ interface AuthContextType {
   logout: () => void;
   hasPermission: (requiredRole: UserRole | UserRole[]) => boolean;
   updateUserProfile: (profileData: Partial<User>) => Promise<void>;
+  notifications: Notification[];
+  addNotification: (notification: Omit<Notification, 'id' | 'date'>) => void;
+  removeNotification: (id: string) => void;
+  markNotificationAsRead: (id: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// Mock notifications
+const MOCK_NOTIFICATIONS: Notification[] = [
+  {
+    id: '1',
+    title: 'System Update',
+    message: 'The system will undergo maintenance tonight from 2-4 AM.',
+    date: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
+    isRead: false,
+    type: 'info'
+  },
+  {
+    id: '2',
+    title: 'New Patient Admitted',
+    message: 'Patient John Doe has been admitted to Room A-101.',
+    date: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
+    isRead: true,
+    type: 'success'
+  }
+];
 
 // Mock users for demo purposes
 const MOCK_USERS: User[] = [
@@ -44,6 +68,7 @@ const MOCK_USERS: User[] = [
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const navigate = useNavigate();
   const { toast } = useToast();
   
@@ -53,6 +78,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (savedUser) {
       setUser(JSON.parse(savedUser));
     }
+
+    // Load saved notifications or use mock data
+    const savedNotifications = localStorage.getItem('notifications');
+    if (savedNotifications) {
+      setNotifications(JSON.parse(savedNotifications));
+    } else {
+      setNotifications(MOCK_NOTIFICATIONS);
+    }
+
     setIsLoading(false);
   }, []);
 
@@ -126,6 +160,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  // Notifications handling
+  const addNotification = (notification: Omit<Notification, 'id' | 'date'>) => {
+    const newNotification: Notification = {
+      ...notification,
+      id: Date.now().toString(),
+      date: new Date().toISOString(),
+      isRead: false,
+    };
+
+    const updatedNotifications = [newNotification, ...notifications];
+    setNotifications(updatedNotifications);
+    localStorage.setItem('notifications', JSON.stringify(updatedNotifications));
+    
+    // Show toast for new notification
+    toast({
+      title: notification.title,
+      description: notification.message,
+    });
+  };
+
+  const removeNotification = (id: string) => {
+    const updatedNotifications = notifications.filter(notification => notification.id !== id);
+    setNotifications(updatedNotifications);
+    localStorage.setItem('notifications', JSON.stringify(updatedNotifications));
+  };
+
+  const markNotificationAsRead = (id: string) => {
+    const updatedNotifications = notifications.map(notification => 
+      notification.id === id ? { ...notification, isRead: true } : notification
+    );
+    setNotifications(updatedNotifications);
+    localStorage.setItem('notifications', JSON.stringify(updatedNotifications));
+  };
+
   const hasPermission = (requiredRole: UserRole | UserRole[]) => {
     if (!user) return false;
     
@@ -144,7 +212,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       login,
       logout,
       hasPermission,
-      updateUserProfile
+      updateUserProfile,
+      notifications,
+      addNotification,
+      removeNotification,
+      markNotificationAsRead
     }}>
       {children}
     </AuthContext.Provider>

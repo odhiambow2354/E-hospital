@@ -42,12 +42,25 @@ const formSchema = z.object({
   email: z.string().email({ message: "Enter a valid email address" }),
   relationship: z.string().min(1, { message: "Next of kin relationship is required" }),
   kinName: z.string().min(3, { message: "Next of kin name must be at least 3 characters" }),
+  // Ensure kin phone is different from patient phone
   kinPhone: z.string().regex(/^(\+254|0)[17]\d{8}$/, {
     message: "Enter a valid Kenyan phone number"
   }),
+  // Ensure kin email is different from patient email
   kinEmail: z.string().email({ message: "Enter a valid email address" }).optional(),
   doctorName: z.string().min(3, { message: "Doctor name must be at least 3 characters" }),
   doctorSpecialization: z.string().min(3, { message: "Doctor specialization is required" }),
+}).refine((data) => data.phoneNumber !== data.kinPhone, {
+  message: "Next of kin phone number must be different from patient's phone number",
+  path: ["kinPhone"],
+}).refine((data) => {
+  if (data.kinEmail && data.email) {
+    return data.kinEmail !== data.email;
+  }
+  return true;
+}, {
+  message: "Next of kin email must be different from patient's email",
+  path: ["kinEmail"],
 });
 
 type FormValues = z.infer<typeof formSchema>;

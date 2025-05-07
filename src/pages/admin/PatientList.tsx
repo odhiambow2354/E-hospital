@@ -14,7 +14,7 @@ import {
 import { Patient } from "@/types";
 import { getPatients } from "@/services/api";
 import { Badge } from "@/components/ui/badge";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/ui/use-toast";
-import { MoreHorizontal, FileText, Printer, UserMinus } from "lucide-react";
+import { MoreVertical, FileText, Printer, UserMinus, Eye } from "lucide-react";
 
 const PatientList = () => {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -30,13 +30,24 @@ const PatientList = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
+  const navigate = useNavigate();
   
   useEffect(() => {
     const fetchPatients = async () => {
       try {
         const data = await getPatients();
-        setPatients(data);
-        setFilteredPatients(data);
+        // Sort patients to show newly added ones at the top
+        const sortedPatients = [...data].sort((a, b) => {
+          // First sort by active status (active patients first)
+          if (a.isActive !== b.isActive) {
+            return a.isActive ? -1 : 1;
+          }
+          // Then sort by admission date (newest first)
+          return new Date(b.admissionDate).getTime() - new Date(a.admissionDate).getTime();
+        });
+        
+        setPatients(sortedPatients);
+        setFilteredPatients(sortedPatients);
       } catch (error) {
         console.error("Error fetching patients:", error);
       } finally {
@@ -61,6 +72,10 @@ const PatientList = () => {
     }
   }, [searchQuery, patients]);
 
+  const handleViewPatient = (patientId: string) => {
+    navigate(`/admin/patients/${patientId}`);
+  };
+
   const handleDischargePatient = (patient: Patient) => {
     // In a real app, this would make an API call
     toast({
@@ -68,11 +83,15 @@ const PatientList = () => {
       description: `${patient.name} has been discharged from the hospital.`,
     });
     
-    // Update local state to reflect the change
-    const updatedPatients = patients.map(p => 
-      p.id === patient.id ? { ...p, isActive: false } : p
-    );
+    // Update local state to reflect the change and remove from active list
+    const updatedPatients = patients.filter(p => p.id !== patient.id);
     setPatients(updatedPatients);
+    setFilteredPatients(updatedPatients.filter(p => 
+      searchQuery.trim() === "" || 
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      p.roomNumber?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.diagnosis?.toLowerCase().includes(searchQuery.toLowerCase())
+    ));
   };
 
   const handlePrintDetails = (patient: Patient) => {
@@ -134,50 +153,38 @@ const PatientList = () => {
                   ) : (
                     filteredPatients.map((patient) => (
                       <TableRow key={patient.id}>
-                        <TableCell className="font-medium">
-                          <Link to={`/admin/patients/${patient.id}`} className="hover:underline">
-                            {patient.name}
-                          </Link>
-                        </TableCell>
+                        <TableCell className="font-medium">{patient.name}</TableCell>
                         <TableCell>{patient.roomNumber || "-"}</TableCell>
                         <TableCell>{new Date(patient.admissionDate).toLocaleDateString()}</TableCell>
                         <TableCell>{patient.diagnosis || "Not specified"}</TableCell>
                         <TableCell>{patient.doctor?.name || "-"}</TableCell>
                         <TableCell>
-                          {patient.isActive ? (
-                            <Badge variant="default" className="bg-green-500 hover:bg-green-600">Active</Badge>
-                          ) : (
-                            <Badge variant="secondary">Discharged</Badge>
-                          )}
+                          <Badge variant="default" className="bg-green-500 hover:bg-green-600">Active</Badge>
                         </TableCell>
                         <TableCell className="text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                                 <span className="sr-only">Open menu</span>
-                                <MoreHorizontal className="h-4 w-4" />
+                                <MoreVertical className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem asChild>
-                                <Link to={`/admin/patients/${patient.id}`} className="flex cursor-pointer">
-                                  <FileText className="mr-2 h-4 w-4" />
-                                  <span>View Details</span>
-                                </Link>
+                              <DropdownMenuItem onClick={() => handleViewPatient(patient.id)}>
+                                <Eye className="mr-2 h-4 w-4" />
+                                <span>View Details</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handlePrintDetails(patient)}>
                                 <Printer className="mr-2 h-4 w-4" />
                                 <span>Print Details</span>
                               </DropdownMenuItem>
-                              {patient.isActive && (
-                                <DropdownMenuItem 
-                                  onClick={() => handleDischargePatient(patient)}
-                                  className="text-red-500 hover:text-red-600 hover:bg-red-50 focus:bg-red-50"
-                                >
-                                  <UserMinus className="mr-2 h-4 w-4" />
-                                  <span>Discharge Patient</span>
-                                </DropdownMenuItem>
-                              )}
+                              <DropdownMenuItem 
+                                onClick={() => handleDischargePatient(patient)}
+                                className="text-red-500 hover:text-red-600 hover:bg-red-50 focus:bg-red-50"
+                              >
+                                <UserMinus className="mr-2 h-4 w-4" />
+                                <span>Discharge Patient</span>
+                              </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </TableCell>
