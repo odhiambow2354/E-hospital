@@ -15,12 +15,21 @@ import { Patient } from "@/types";
 import { getPatients } from "@/services/api";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useToast } from "@/components/ui/use-toast";
+import { MoreHorizontal, FileText, Printer, UserMinus } from "lucide-react";
 
 const PatientList = () => {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [filteredPatients, setFilteredPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const { toast } = useToast();
   
   useEffect(() => {
     const fetchPatients = async () => {
@@ -51,6 +60,28 @@ const PatientList = () => {
       setFilteredPatients(filtered);
     }
   }, [searchQuery, patients]);
+
+  const handleDischargePatient = (patient: Patient) => {
+    // In a real app, this would make an API call
+    toast({
+      title: "Patient discharged",
+      description: `${patient.name} has been discharged from the hospital.`,
+    });
+    
+    // Update local state to reflect the change
+    const updatedPatients = patients.map(p => 
+      p.id === patient.id ? { ...p, isActive: false } : p
+    );
+    setPatients(updatedPatients);
+  };
+
+  const handlePrintDetails = (patient: Patient) => {
+    toast({
+      title: "Printing details",
+      description: `Preparing to print details for ${patient.name}.`,
+    });
+    // In a real app, this would trigger a print function
+  };
   
   return (
     <AppShell>
@@ -120,11 +151,35 @@ const PatientList = () => {
                           )}
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button variant="outline" size="sm" asChild>
-                            <Link to={`/admin/patients/${patient.id}`}>
-                              View
-                            </Link>
-                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                <span className="sr-only">Open menu</span>
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem asChild>
+                                <Link to={`/admin/patients/${patient.id}`} className="flex cursor-pointer">
+                                  <FileText className="mr-2 h-4 w-4" />
+                                  <span>View Details</span>
+                                </Link>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handlePrintDetails(patient)}>
+                                <Printer className="mr-2 h-4 w-4" />
+                                <span>Print Details</span>
+                              </DropdownMenuItem>
+                              {patient.isActive && (
+                                <DropdownMenuItem 
+                                  onClick={() => handleDischargePatient(patient)}
+                                  className="text-red-500 hover:text-red-600 hover:bg-red-50 focus:bg-red-50"
+                                >
+                                  <UserMinus className="mr-2 h-4 w-4" />
+                                  <span>Discharge Patient</span>
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </TableCell>
                       </TableRow>
                     ))

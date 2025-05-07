@@ -10,9 +10,12 @@ import { useEffect } from "react";
 // Pages
 import Index from "./pages/Index";
 import Login from "./pages/Login";
+import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
 import Unauthorized from "./pages/Unauthorized";
 import AdminDashboard from "./pages/admin/Dashboard";
 import PatientList from "./pages/admin/PatientList";
+import AddPatient from "./pages/admin/AddPatient";
 import NursePatientList from "./pages/nurse/PatientList";
 import PatientDetail from "./pages/nurse/PatientDetail";
 import KinPatientView from "./pages/kin/PatientView";
@@ -54,6 +57,18 @@ const App = () => {
               <Route path="/login" element={<Login />} />
               <Route path="/unauthorized" element={<Unauthorized />} />
               
+              {/* Profile and Settings Routes (accessible to all authenticated users) */}
+              <Route path="/profile" element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              } />
+              <Route path="/settings" element={
+                <ProtectedRoute>
+                  <Settings />
+                </ProtectedRoute>
+              } />
+              
               {/* Admin Routes */}
               <Route path="/admin/dashboard" element={
                 <ProtectedRoute allowedRoles={['admin']}>
@@ -63,6 +78,11 @@ const App = () => {
               <Route path="/admin/patients" element={
                 <ProtectedRoute allowedRoles={['admin']}>
                   <PatientList />
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/patients/new" element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AddPatient />
                 </ProtectedRoute>
               } />
               

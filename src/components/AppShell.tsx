@@ -15,6 +15,7 @@ import { NavigationMenu, NavigationMenuLink, NavigationMenuList } from '@/compon
 import { Bell, LogOut, Menu, Settings, User, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -23,6 +24,7 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const { user, logout, hasPermission } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [notificationCount, setNotificationCount] = useState(2); // Example notification count
   
   return (
     <div className="min-h-screen flex flex-col">
@@ -70,18 +72,41 @@ export function AppShell({ children }: AppShellProps) {
                     Patient
                   </Link>
                 )}
-                
-                {(hasPermission('admin') || hasPermission('nurse')) && (
-                  <Link to="/alerts" className="px-4 py-2 text-sm font-medium hover:text-primary">
-                    Alerts
-                  </Link>
-                )}
               </NavigationMenuList>
             </NavigationMenu>
             
-            <Button variant="ghost" size="icon">
-              <Bell className="h-5 w-5" />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="relative">
+                  <Bell className="h-5 w-5" />
+                  {notificationCount > 0 && (
+                    <Badge variant="destructive" className="h-5 w-5 absolute -top-1 -right-1 flex items-center justify-center p-0 text-[10px]">
+                      {notificationCount}
+                    </Badge>
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-80">
+                <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <div className="max-h-80 overflow-auto">
+                  <div className="p-3 hover:bg-accent cursor-pointer border-b">
+                    <p className="font-medium">Patient Alert</p>
+                    <p className="text-sm text-muted-foreground">John Doe requires immediate attention in Room 302</p>
+                    <p className="text-xs text-muted-foreground mt-1">10 minutes ago</p>
+                  </div>
+                  <div className="p-3 hover:bg-accent cursor-pointer">
+                    <p className="font-medium">System Update</p>
+                    <p className="text-sm text-muted-foreground">New patient records have been imported</p>
+                    <p className="text-xs text-muted-foreground mt-1">2 hours ago</p>
+                  </div>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="justify-center cursor-pointer">
+                  View all notifications
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -171,15 +196,21 @@ export function AppShell({ children }: AppShellProps) {
               </Link>
             )}
             
-            {(hasPermission('admin') || hasPermission('nurse')) && (
-              <Link 
-                to="/alerts" 
-                onClick={() => setSidebarOpen(false)}
-                className="flex items-center py-2 px-3 rounded-md hover:bg-accent"
-              >
-                Alerts
-              </Link>
-            )}
+            <Link 
+              to="/profile" 
+              onClick={() => setSidebarOpen(false)}
+              className="flex items-center py-2 px-3 rounded-md hover:bg-accent"
+            >
+              Profile
+            </Link>
+            
+            <Link 
+              to="/settings" 
+              onClick={() => setSidebarOpen(false)}
+              className="flex items-center py-2 px-3 rounded-md hover:bg-accent"
+            >
+              Settings
+            </Link>
           </nav>
         </div>
       </div>
