@@ -7,14 +7,15 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
-import { Bell } from 'lucide-react';
+import { Bell, X } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { X } from 'lucide-react';
 import { format } from 'date-fns';
+import { useToast } from '@/hooks/use-toast';
 
 const Notifications = () => {
   const { notifications, removeNotification, markNotificationAsRead } = useAuth();
   const [open, setOpen] = useState(false);
+  const { toast } = useToast();
 
   const unreadCount = notifications.filter(notification => !notification.isRead).length;
 
@@ -26,6 +27,10 @@ const Notifications = () => {
   const handleDelete = (e: React.MouseEvent<HTMLButtonElement>, id: string) => {
     e.stopPropagation(); // Prevent notification click handler from firing
     removeNotification(id);
+    toast({
+      title: "Notification deleted",
+      description: "The notification has been removed.",
+    });
   };
 
   return (
@@ -63,7 +68,7 @@ const Notifications = () => {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6 -mr-1"
+                        className="h-6 w-6 -mr-1 opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity"
                         onClick={(e) => handleDelete(e, notification.id)}
                       >
                         <X className="h-3.5 w-3.5" />
