@@ -1,27 +1,105 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { useEffect } from "react";
+
+// Pages
 import Index from "./pages/Index";
+import Login from "./pages/Login";
+import Unauthorized from "./pages/Unauthorized";
+import AdminDashboard from "./pages/admin/Dashboard";
+import PatientList from "./pages/admin/PatientList";
+import NursePatientList from "./pages/nurse/PatientList";
+import PatientDetail from "./pages/nurse/PatientDetail";
+import KinPatientView from "./pages/kin/PatientView";
+import VideoCall from "./pages/VideoCall";
 import NotFound from "./pages/NotFound";
+
+// Components
+import ProtectedRoute from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
+// Register service worker for PWA functionality
+const registerServiceWorker = async () => {
+  if ('serviceWorker' in navigator) {
+    try {
+      await navigator.serviceWorker.register('/sw.js');
+      console.log('Service worker registered');
+    } catch (error) {
+      console.error('Service worker registration failed:', error);
+    }
+  }
+};
+
+const App = () => {
+  useEffect(() => {
+    registerServiceWorker();
+  }, []);
+  
+  return (
+    <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <Routes>
+              {/* Public Routes */}
+              <Route path="/" element={<Index />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/unauthorized" element={<Unauthorized />} />
+              
+              {/* Admin Routes */}
+              <Route path="/admin/dashboard" element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/patients" element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <PatientList />
+                </ProtectedRoute>
+              } />
+              
+              {/* Nurse Routes */}
+              <Route path="/nurse/patients" element={
+                <ProtectedRoute allowedRoles={['nurse']}>
+                  <NursePatientList />
+                </ProtectedRoute>
+              } />
+              <Route path="/nurse/patients/:id" element={
+                <ProtectedRoute allowedRoles={['nurse']}>
+                  <PatientDetail />
+                </ProtectedRoute>
+              } />
+              
+              {/* Next of Kin Routes */}
+              <Route path="/kin/patient" element={
+                <ProtectedRoute allowedRoles={['kin']}>
+                  <KinPatientView />
+                </ProtectedRoute>
+              } />
+              
+              {/* Shared Routes */}
+              <Route path="/video-call/:id" element={
+                <ProtectedRoute allowedRoles={['nurse', 'kin']}>
+                  <VideoCall />
+                </ProtectedRoute>
+              } />
+              
+              {/* Catch-all Route */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </TooltipProvider>
+        </AuthProvider>
       </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+    </QueryClientProvider>
+  );
+};
 
 export default App;

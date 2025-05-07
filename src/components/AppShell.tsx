@@ -1,0 +1,195 @@
+
+import { useAuth } from '@/contexts/AuthContext';
+import { cn } from '@/lib/utils';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { NavigationMenu, NavigationMenuLink, NavigationMenuList } from '@/components/ui/navigation-menu';
+import { Bell, LogOut, Menu, Settings, User, X } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+
+interface AppShellProps {
+  children: React.ReactNode;
+}
+
+export function AppShell({ children }: AppShellProps) {
+  const { user, logout, hasPermission } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* Header */}
+      <header className="sticky top-0 z-40 bg-background border-b">
+        <div className="container flex h-16 items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="md:hidden" 
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+            >
+              {sidebarOpen ? <X /> : <Menu />}
+            </Button>
+            
+            <Link to="/" className="flex items-center gap-2">
+              <span className="text-xl font-semibold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">HealthLink</span>
+            </Link>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <NavigationMenu className="hidden md:flex">
+              <NavigationMenuList>
+                {hasPermission('admin') && (
+                  <Link to="/admin/dashboard" className="px-4 py-2 text-sm font-medium hover:text-primary">
+                    Dashboard
+                  </Link>
+                )}
+                
+                {hasPermission('admin') && (
+                  <Link to="/admin/patients" className="px-4 py-2 text-sm font-medium hover:text-primary">
+                    Patients
+                  </Link>
+                )}
+                
+                {hasPermission('nurse') && (
+                  <Link to="/nurse/patients" className="px-4 py-2 text-sm font-medium hover:text-primary">
+                    Patients
+                  </Link>
+                )}
+                
+                {hasPermission('kin') && (
+                  <Link to="/kin/patient" className="px-4 py-2 text-sm font-medium hover:text-primary">
+                    Patient
+                  </Link>
+                )}
+                
+                {(hasPermission('admin') || hasPermission('nurse')) && (
+                  <Link to="/alerts" className="px-4 py-2 text-sm font-medium hover:text-primary">
+                    Alerts
+                  </Link>
+                )}
+              </NavigationMenuList>
+            </NavigationMenu>
+            
+            <Button variant="ghost" size="icon">
+              <Bell className="h-5 w-5" />
+            </Button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={user?.avatar} alt={user?.name || 'User'} />
+                    <AvatarFallback>{user?.name?.charAt(0) || 'U'}</AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">{user?.name}</p>
+                    <p className="text-xs leading-none text-muted-foreground">{user?.email}</p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/profile" className="flex w-full cursor-pointer">
+                    <User className="mr-2 h-4 w-4" />
+                    <span>Profile</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/settings" className="flex w-full cursor-pointer">
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Settings</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={logout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Logout</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+      </header>
+      
+      {/* Mobile Sidebar */}
+      <div className={cn(
+        "fixed inset-0 z-30 bg-background transform md:hidden",
+        sidebarOpen 
+          ? "translate-x-0 transition-transform ease-in-out duration-300" 
+          : "-translate-x-full transition-transform ease-in-out duration-300"
+      )}>
+        <div className="flex flex-col h-full pt-20 px-4 pb-4 overflow-y-auto">
+          <nav className="flex flex-col space-y-2">
+            {hasPermission('admin') && (
+              <>
+                <Link 
+                  to="/admin/dashboard" 
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center py-2 px-3 rounded-md hover:bg-accent"
+                >
+                  Dashboard
+                </Link>
+                <Link 
+                  to="/admin/patients" 
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center py-2 px-3 rounded-md hover:bg-accent"
+                >
+                  Patients
+                </Link>
+              </>
+            )}
+            
+            {hasPermission('nurse') && (
+              <Link 
+                to="/nurse/patients" 
+                onClick={() => setSidebarOpen(false)}
+                className="flex items-center py-2 px-3 rounded-md hover:bg-accent"
+              >
+                Patients
+              </Link>
+            )}
+            
+            {hasPermission('kin') && (
+              <Link 
+                to="/kin/patient" 
+                onClick={() => setSidebarOpen(false)}
+                className="flex items-center py-2 px-3 rounded-md hover:bg-accent"
+              >
+                Patient
+              </Link>
+            )}
+            
+            {(hasPermission('admin') || hasPermission('nurse')) && (
+              <Link 
+                to="/alerts" 
+                onClick={() => setSidebarOpen(false)}
+                className="flex items-center py-2 px-3 rounded-md hover:bg-accent"
+              >
+                Alerts
+              </Link>
+            )}
+          </nav>
+        </div>
+      </div>
+      
+      {/* Main Content */}
+      <main className="flex-1">
+        <div className="container py-6">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}
