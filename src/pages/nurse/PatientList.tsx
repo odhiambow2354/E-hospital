@@ -13,22 +13,14 @@ import {
 import { Patient } from "@/types";
 import { getPatients } from "@/services/api";
 import { Badge } from "@/components/ui/badge";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { MoreVertical, Eye, FileText } from "lucide-react";
 
 const NursePatientList = () => {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [filteredPatients, setFilteredPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const navigate = useNavigate();
   
   useEffect(() => {
     const fetchPatients = async () => {
@@ -36,13 +28,8 @@ const NursePatientList = () => {
         const data = await getPatients();
         // Only show active patients for nurses
         const activePatients = data.filter(patient => patient.isActive);
-        // Sort by newest first
-        const sortedPatients = [...activePatients].sort((a, b) => 
-          new Date(b.admissionDate).getTime() - new Date(a.admissionDate).getTime()
-        );
-        
-        setPatients(sortedPatients);
-        setFilteredPatients(sortedPatients);
+        setPatients(activePatients);
+        setFilteredPatients(activePatients);
       } catch (error) {
         console.error("Error fetching patients:", error);
       } finally {
@@ -66,14 +53,6 @@ const NursePatientList = () => {
       setFilteredPatients(filtered);
     }
   }, [searchQuery, patients]);
-  
-  const handleViewPatient = (patientId: string) => {
-    navigate(`/nurse/patients/${patientId}`);
-  };
-  
-  const handleUpdatePatient = (patientId: string) => {
-    navigate(`/nurse/patients/${patientId}/update`);
-  };
   
   return (
     <AppShell>
@@ -119,31 +98,29 @@ const NursePatientList = () => {
                     </TableRow>
                   ) : (
                     filteredPatients.map((patient) => (
-                      <TableRow key={patient.id} className="group">
-                        <TableCell className="font-medium">{patient.name}</TableCell>
+                      <TableRow key={patient.id}>
+                        <TableCell className="font-medium">
+                          <Link to={`/nurse/patients/${patient.id}`} className="hover:underline">
+                            {patient.name}
+                          </Link>
+                        </TableCell>
                         <TableCell>{patient.roomNumber || "-"}</TableCell>
                         <TableCell>{new Date(patient.admissionDate).toLocaleDateString()}</TableCell>
                         <TableCell>{patient.diagnosis || "Not specified"}</TableCell>
                         <TableCell>{patient.doctor?.name || "-"}</TableCell>
                         <TableCell className="text-right">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100">
-                                <span className="sr-only">Open menu</span>
-                                <MoreVertical className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleViewPatient(patient.id)}>
-                                <Eye className="mr-2 h-4 w-4" />
-                                <span>View Details</span>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleUpdatePatient(patient.id)}>
-                                <FileText className="mr-2 h-4 w-4" />
-                                <span>Update Record</span>
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          <div className="flex justify-end gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                              <Link to={`/nurse/patients/${patient.id}`}>
+                                View
+                              </Link>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                              <Link to={`/nurse/patients/${patient.id}/update`}>
+                                Update
+                              </Link>
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))
