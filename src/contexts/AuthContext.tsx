@@ -11,6 +11,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   hasPermission: (requiredRole: UserRole | UserRole[]) => boolean;
+  updateUserProfile: (profileData: Partial<User>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -106,6 +107,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
+  // Add updateUserProfile function
+  const updateUserProfile = async (profileData: Partial<User>) => {
+    if (!user) return;
+
+    try {
+      // In a real app, this would call an API to update the user profile
+      // For now, we'll just update the local user state
+      const updatedUser = { ...user, ...profileData };
+      setUser(updatedUser);
+      
+      // Update localStorage
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      
+      return Promise.resolve();
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  };
+
   const hasPermission = (requiredRole: UserRole | UserRole[]) => {
     if (!user) return false;
     
@@ -123,7 +143,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isLoading,
       login,
       logout,
-      hasPermission
+      hasPermission,
+      updateUserProfile
     }}>
       {children}
     </AuthContext.Provider>

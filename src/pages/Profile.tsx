@@ -38,23 +38,27 @@ const Profile = () => {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      // This is a mock function - in real app, implement updateUserProfile in AuthContext
-      // await updateUserProfile({ name, email, avatar: avatarFile });
+      // Convert avatar file to data URL if it exists
+      let avatarUrl = avatarPreview;
       
-      // Mock successful update
-      setTimeout(() => {
-        toast({
-          title: "Profile updated",
-          description: "Your profile has been updated successfully.",
-        });
-        setIsSaving(false);
-      }, 1000);
+      // Update user profile using the context function
+      await updateUserProfile({ 
+        name, 
+        email, 
+        avatar: avatarUrl 
+      });
+      
+      toast({
+        title: "Profile updated",
+        description: "Your profile has been updated successfully.",
+      });
     } catch (error) {
       toast({
         title: "Error",
         description: "Failed to update profile. Please try again.",
         variant: "destructive",
       });
+    } finally {
       setIsSaving(false);
     }
   };
