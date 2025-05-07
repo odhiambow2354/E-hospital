@@ -21,8 +21,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useToast } from "@/components/ui/use-toast";
-import { MoreVertical, FileText, Printer, UserMinus, Eye } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { MoreVertical, Printer, UserMinus, Eye } from "lucide-react";
 
 const PatientList = () => {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -152,7 +152,7 @@ const PatientList = () => {
                     </TableRow>
                   ) : (
                     filteredPatients.map((patient) => (
-                      <TableRow key={patient.id}>
+                      <TableRow key={patient.id} className="group">
                         <TableCell className="font-medium">{patient.name}</TableCell>
                         <TableCell>{patient.roomNumber || "-"}</TableCell>
                         <TableCell>{new Date(patient.admissionDate).toLocaleDateString()}</TableCell>
@@ -164,7 +164,7 @@ const PatientList = () => {
                         <TableCell className="text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100">
                                 <span className="sr-only">Open menu</span>
                                 <MoreVertical className="h-4 w-4" />
                               </Button>
