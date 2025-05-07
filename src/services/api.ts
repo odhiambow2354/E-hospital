@@ -1,4 +1,3 @@
-
 import { Patient, VitalSigns, Treatment, Medication, Investigation, Bill, Alert, PatientStatus } from '@/types';
 
 // Mock data for frontend development
@@ -16,6 +15,7 @@ const MOCK_PATIENTS: Patient[] = [
       name: 'Jane Doe',
       relationship: 'Wife',
       phone: '555-123-4567',
+      phoneNumber: '555-123-4567', // Added the phoneNumber field
       email: 'family@example.com'
     },
     doctor: {
