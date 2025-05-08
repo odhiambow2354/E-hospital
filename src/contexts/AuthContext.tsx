@@ -1,7 +1,6 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserRole, Notification } from '@/types';
-import { useNavigate } from 'react-router-dom';
 import { useToast } from "@/components/ui/use-toast";
 
 interface AuthContextType {
@@ -16,6 +15,7 @@ interface AuthContextType {
   addNotification: (notification: Omit<Notification, 'id' | 'date'>) => void;
   removeNotification: (id: string) => void;
   markNotificationAsRead: (id: string) => void;
+  redirectAfterLogin: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -69,8 +69,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const navigate = useNavigate();
   const { toast } = useToast();
+  
+  // Remove useNavigate from here - we'll handle navigation differently
   
   useEffect(() => {
     // Check for saved user in localStorage
@@ -90,6 +91,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(false);
   }, []);
 
+  // Add a function to handle redirection after login
+  const redirectAfterLogin = () => {
+    if (!user) return;
+    
+    // Instead of using useNavigate directly, we'll use window.location
+    // This avoids the hook dependency issue
+    if (user.role === 'admin') {
+      window.location.href = '/admin/dashboard';
+    } else if (user.role === 'nurse') {
+      window.location.href = '/nurse/patients';
+    } else if (user.role === 'kin') {
+      window.location.href = '/kin/patient';
+    }
+  };
+
   // In a real app, this would call your API
   const login = async (email: string, password: string) => {
     setIsLoading(true);
@@ -107,19 +123,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(foundUser);
       localStorage.setItem('user', JSON.stringify(foundUser));
       
-      // Redirect based on role
-      if (foundUser.role === 'admin') {
-        navigate('/admin/dashboard');
-      } else if (foundUser.role === 'nurse') {
-        navigate('/nurse/patients');
-      } else if (foundUser.role === 'kin') {
-        navigate('/kin/patient');
-      }
-      
+      // Use the new redirect function instead of navigate
       toast({
         title: "Login Successful",
         description: `Welcome back, ${foundUser.name}`,
       });
+
+      // Redirect based on role using window.location instead of navigate
+      if (foundUser.role === 'admin') {
+        window.location.href = '/admin/dashboard';
+      } else if (foundUser.role === 'nurse') {
+        window.location.href = '/nurse/patients';
+      } else if (foundUser.role === 'kin') {
+        window.location.href = '/kin/patient';
+      }
+      
     } catch (error) {
       toast({
         title: "Login Failed",
@@ -134,7 +152,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = () => {
     setUser(null);
     localStorage.removeItem('user');
-    navigate('/');
+    
+    // Use window.location instead of navigate
+    window.location.href = '/';
+    
     toast({
       title: "Logged out",
       description: "You have been successfully logged out",
@@ -143,7 +164,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Add updateUserProfile function
   const updateUserProfile = async (profileData: Partial<User>) => {
-    if (!user) return;
+    if (!user) return Promise.reject(new Error("No user is logged in"));
 
     try {
       // In a real app, this would call an API to update the user profile
@@ -216,7 +237,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       notifications,
       addNotification,
       removeNotification,
-      markNotificationAsRead
+      markNotificationAsRead,
+      redirectAfterLogin
     }}>
       {children}
     </AuthContext.Provider>

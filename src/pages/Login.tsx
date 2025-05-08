@@ -11,7 +11,7 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { login, isAuthenticated } = useAuth();
+  const { isAuthenticated, login } = useAuth();
   const location = useLocation();
   const from = location.state?.from || "/";
 
@@ -27,6 +27,7 @@ const Login = () => {
     setIsSubmitting(true);
     try {
       await login(email, password);
+      // Note: The navigation is now handled within the login function in AuthContext
     } finally {
       setIsSubmitting(false);
     }
