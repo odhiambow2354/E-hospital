@@ -30,8 +30,8 @@ export function AppShell({ children }: AppShellProps) {
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-40 bg-background border-b">
-        <div className="container flex h-16 items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="container flex h-14 md:h-16 items-center justify-between px-3 md:px-4">
+          <div className="flex items-center gap-2 md:gap-4">
             <Button 
               variant="ghost" 
               size="icon" 
@@ -42,33 +42,33 @@ export function AppShell({ children }: AppShellProps) {
             </Button>
             
             <Link to="/" className="flex items-center gap-2">
-              <span className="text-xl font-semibold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">HealthLink</span>
+              <span className="text-lg md:text-xl font-semibold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">HealthLink</span>
             </Link>
           </div>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 md:gap-4">
             <NavigationMenu className="hidden md:flex">
               <NavigationMenuList>
                 {hasPermission('admin') && (
-                  <Link to="/admin/dashboard" className="px-4 py-2 text-sm font-medium hover:text-primary">
+                  <Link to="/admin/dashboard" className="px-3 md:px-4 py-2 text-sm font-medium hover:text-primary">
                     Dashboard
                   </Link>
                 )}
                 
                 {hasPermission('admin') && (
-                  <Link to="/admin/patients" className="px-4 py-2 text-sm font-medium hover:text-primary">
+                  <Link to="/admin/patients" className="px-3 md:px-4 py-2 text-sm font-medium hover:text-primary">
                     Patients
                   </Link>
                 )}
                 
                 {hasPermission('nurse') && (
-                  <Link to="/nurse/patients" className="px-4 py-2 text-sm font-medium hover:text-primary">
+                  <Link to="/nurse/patients" className="px-3 md:px-4 py-2 text-sm font-medium hover:text-primary">
                     Patients
                   </Link>
                 )}
                 
                 {hasPermission('kin') && (
-                  <Link to="/kin/patient" className="px-4 py-2 text-sm font-medium hover:text-primary">
+                  <Link to="/kin/patient" className="px-3 md:px-4 py-2 text-sm font-medium hover:text-primary">
                     Patient
                   </Link>
                 )}
@@ -80,30 +80,30 @@ export function AppShell({ children }: AppShellProps) {
                 <Button variant="ghost" size="icon" className="relative">
                   <Bell className="h-5 w-5" />
                   {notificationCount > 0 && (
-                    <Badge variant="destructive" className="h-5 w-5 absolute -top-1 -right-1 flex items-center justify-center p-0 text-[10px]">
+                    <Badge variant="destructive" className="h-4 md:h-5 w-4 md:w-5 absolute -top-1 -right-1 flex items-center justify-center p-0 text-[10px]">
                       {notificationCount}
                     </Badge>
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-80">
+              <DropdownMenuContent align="end" className="w-[280px] md:w-80">
                 <DropdownMenuLabel>Notifications</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <div className="max-h-80 overflow-auto">
                   <div className="p-3 hover:bg-accent cursor-pointer border-b">
-                    <p className="font-medium">Patient Alert</p>
-                    <p className="text-sm text-muted-foreground">John Doe requires immediate attention in Room 302</p>
-                    <p className="text-xs text-muted-foreground mt-1">10 minutes ago</p>
+                    <p className="font-medium text-sm">Patient Alert</p>
+                    <p className="text-xs text-muted-foreground">John Doe needs attention in Room 302</p>
+                    <p className="text-xs text-muted-foreground mt-1">10 mins ago</p>
                   </div>
                   <div className="p-3 hover:bg-accent cursor-pointer">
-                    <p className="font-medium">System Update</p>
-                    <p className="text-sm text-muted-foreground">New patient records have been imported</p>
-                    <p className="text-xs text-muted-foreground mt-1">2 hours ago</p>
+                    <p className="font-medium text-sm">System Update</p>
+                    <p className="text-xs text-muted-foreground">New records imported</p>
+                    <p className="text-xs text-muted-foreground mt-1">2 hrs ago</p>
                   </div>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="justify-center cursor-pointer">
-                  View all notifications
+                <DropdownMenuItem className="justify-center cursor-pointer text-xs md:text-sm">
+                  View all
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -111,7 +111,7 @@ export function AppShell({ children }: AppShellProps) {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                  <Avatar className="h-8 w-8">
+                  <Avatar className="h-7 w-7 md:h-8 md:w-8">
                     <AvatarImage src={user?.avatar} alt={user?.name || 'User'} />
                     <AvatarFallback>{user?.name?.charAt(0) || 'U'}</AvatarFallback>
                   </Avatar>
@@ -155,8 +155,8 @@ export function AppShell({ children }: AppShellProps) {
           ? "translate-x-0 transition-transform ease-in-out duration-300" 
           : "-translate-x-full transition-transform ease-in-out duration-300"
       )}>
-        <div className="flex flex-col h-full pt-20 px-4 pb-4 overflow-y-auto">
-          <nav className="flex flex-col space-y-2">
+        <div className="flex flex-col h-full pt-16 px-4 pb-4 overflow-y-auto">
+          <nav className="flex flex-col space-y-1">
             {hasPermission('admin') && (
               <>
                 <Link 
@@ -217,7 +217,7 @@ export function AppShell({ children }: AppShellProps) {
       
       {/* Main Content */}
       <main className="flex-1">
-        <div className="container py-6">
+        <div className="container py-3 md:py-6 px-3 md:px-6">
           {children}
         </div>
       </main>

@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreVertical, Eye, FileText } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const NursePatientList = () => {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -29,6 +30,7 @@ const NursePatientList = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   
   useEffect(() => {
     const fetchPatients = async () => {
@@ -77,16 +79,16 @@ const NursePatientList = () => {
   
   return (
     <AppShell>
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-6">
         <div>
-          <h1 className="text-3xl font-bold mb-2">My Patients</h1>
-          <p className="text-muted-foreground">View and update information for your assigned patients</p>
+          <h1 className="text-2xl md:text-3xl font-bold mb-1 md:mb-2">My Patients</h1>
+          <p className="text-sm md:text-base text-muted-foreground">View and update patient info</p>
         </div>
         
         <div className="bg-white rounded-lg border shadow-sm">
-          <div className="p-4 border-b">
+          <div className="p-3 md:p-4 border-b">
             <Input
-              placeholder="Search patients by name, room, or diagnosis..."
+              placeholder="Search patients..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="max-w-md"
@@ -103,28 +105,28 @@ const NursePatientList = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
-                    <TableHead>Room</TableHead>
-                    <TableHead>Admission Date</TableHead>
+                    {!isMobile && <TableHead>Room</TableHead>}
+                    {!isMobile && <TableHead>Admission</TableHead>}
                     <TableHead>Diagnosis</TableHead>
-                    <TableHead>Primary Doctor</TableHead>
+                    {!isMobile && <TableHead>Doctor</TableHead>}
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredPatients.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                        {searchQuery ? "No patients match your search" : "No patients found"}
+                      <TableCell colSpan={isMobile ? 3 : 6} className="text-center py-6 md:py-8 text-muted-foreground">
+                        {searchQuery ? "No matches" : "No patients"}
                       </TableCell>
                     </TableRow>
                   ) : (
                     filteredPatients.map((patient) => (
                       <TableRow key={patient.id} className="group">
-                        <TableCell className="font-medium">{patient.name}</TableCell>
-                        <TableCell>{patient.roomNumber || "-"}</TableCell>
-                        <TableCell>{new Date(patient.admissionDate).toLocaleDateString()}</TableCell>
-                        <TableCell>{patient.diagnosis || "Not specified"}</TableCell>
-                        <TableCell>{patient.doctor?.name || "-"}</TableCell>
+                        <TableCell className="font-medium text-sm">{patient.name}</TableCell>
+                        {!isMobile && <TableCell className="text-sm">{patient.roomNumber || "-"}</TableCell>}
+                        {!isMobile && <TableCell className="text-sm">{new Date(patient.admissionDate).toLocaleDateString()}</TableCell>}
+                        <TableCell className="text-sm">{patient.diagnosis || "-"}</TableCell>
+                        {!isMobile && <TableCell className="text-sm">{patient.doctor?.name || "-"}</TableCell>}
                         <TableCell className="text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -136,11 +138,11 @@ const NursePatientList = () => {
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem onClick={() => handleViewPatient(patient.id)}>
                                 <Eye className="mr-2 h-4 w-4" />
-                                <span>View Details</span>
+                                <span>View</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleUpdatePatient(patient.id)}>
                                 <FileText className="mr-2 h-4 w-4" />
-                                <span>Update Record</span>
+                                <span>Update</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>

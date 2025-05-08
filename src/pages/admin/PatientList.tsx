@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { MoreVertical, Printer, UserMinus, Eye } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const PatientList = () => {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -31,6 +32,7 @@ const PatientList = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   
   useEffect(() => {
     const fetchPatients = async () => {
@@ -81,7 +83,7 @@ const PatientList = () => {
     // In a real app, this would make an API call
     toast({
       title: "Patient discharged",
-      description: `${patient.name} has been discharged from the hospital.`,
+      description: `${patient.name} has been discharged.`,
     });
     
     // Update local state to reflect the change and remove from active list
@@ -105,21 +107,21 @@ const PatientList = () => {
   
   return (
     <AppShell>
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="space-y-4 md:space-y-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 md:gap-4">
           <div>
-            <h1 className="text-3xl font-bold mb-2">Patients</h1>
-            <p className="text-muted-foreground">Manage and view patient information</p>
+            <h1 className="text-2xl md:text-3xl font-bold mb-1 md:mb-2">Patients</h1>
+            <p className="text-sm md:text-base text-muted-foreground">Manage patient information</p>
           </div>
-          <Button asChild>
-            <Link to="/admin/patients/new">Add New Patient</Link>
+          <Button asChild className="mt-2 sm:mt-0">
+            <Link to="/admin/patients/new">Add Patient</Link>
           </Button>
         </div>
         
         <div className="bg-white rounded-lg border shadow-sm">
-          <div className="p-4 border-b">
+          <div className="p-3 md:p-4 border-b">
             <Input
-              placeholder="Search patients by name, room, or diagnosis..."
+              placeholder="Search patients..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="max-w-md"
@@ -136,10 +138,10 @@ const PatientList = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
-                    <TableHead>Room</TableHead>
-                    <TableHead>Admission Date</TableHead>
+                    {!isMobile && <TableHead>Room</TableHead>}
+                    {!isMobile && <TableHead>Admission</TableHead>}
                     <TableHead>Diagnosis</TableHead>
-                    <TableHead>Primary Doctor</TableHead>
+                    {!isMobile && <TableHead>Doctor</TableHead>}
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -147,20 +149,20 @@ const PatientList = () => {
                 <TableBody>
                   {filteredPatients.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                        {searchQuery ? "No patients match your search" : "No patients found"}
+                      <TableCell colSpan={isMobile ? 4 : 7} className="text-center py-6 md:py-8 text-muted-foreground">
+                        {searchQuery ? "No matches" : "No patients"}
                       </TableCell>
                     </TableRow>
                   ) : (
                     filteredPatients.map((patient) => (
                       <TableRow key={patient.id} className="group">
-                        <TableCell className="font-medium">{patient.name}</TableCell>
-                        <TableCell>{patient.roomNumber || "-"}</TableCell>
-                        <TableCell>{new Date(patient.admissionDate).toLocaleDateString()}</TableCell>
-                        <TableCell>{patient.diagnosis || "Not specified"}</TableCell>
-                        <TableCell>{patient.doctor?.name || "-"}</TableCell>
+                        <TableCell className="font-medium text-sm">{patient.name}</TableCell>
+                        {!isMobile && <TableCell className="text-sm">{patient.roomNumber || "-"}</TableCell>}
+                        {!isMobile && <TableCell className="text-sm">{new Date(patient.admissionDate).toLocaleDateString()}</TableCell>}
+                        <TableCell className="text-sm">{patient.diagnosis || "-"}</TableCell>
+                        {!isMobile && <TableCell className="text-sm">{patient.doctor?.name || "-"}</TableCell>}
                         <TableCell>
-                          <Badge variant="default" className="bg-green-500 hover:bg-green-600">Active</Badge>
+                          <Badge variant="default" className="text-xs bg-green-500 hover:bg-green-600">Active</Badge>
                         </TableCell>
                         <TableCell className="text-right">
                           <DropdownMenu>
@@ -173,18 +175,18 @@ const PatientList = () => {
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem onClick={() => handleViewPatient(patient.id)}>
                                 <Eye className="mr-2 h-4 w-4" />
-                                <span>View Details</span>
+                                <span>View</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handlePrintDetails(patient)}>
                                 <Printer className="mr-2 h-4 w-4" />
-                                <span>Print Details</span>
+                                <span>Print</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem 
                                 onClick={() => handleDischargePatient(patient)}
                                 className="text-red-500 hover:text-red-600 hover:bg-red-50 focus:bg-red-50"
                               >
                                 <UserMinus className="mr-2 h-4 w-4" />
-                                <span>Discharge Patient</span>
+                                <span>Discharge</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
