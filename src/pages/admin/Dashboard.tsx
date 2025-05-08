@@ -196,6 +196,17 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
         </Tabs>
+        
+        {/* Updated footer with horizontal links */}
+        <div className="mt-6">
+          <div className="flex flex-wrap gap-3 justify-center border-t pt-4">
+            <a href="#" className="text-xs text-muted-foreground hover:text-primary">Terms of Service</a>
+            <a href="#" className="text-xs text-muted-foreground hover:text-primary">Privacy Policy</a>
+            <a href="#" className="text-xs text-muted-foreground hover:text-primary">Contact Support</a>
+            <a href="#" className="text-xs text-muted-foreground hover:text-primary">Documentation</a>
+          </div>
+          <p className="text-center text-xs text-muted-foreground mt-2">© 2025 HealthLink. All rights reserved.</p>
+        </div>
       </div>
     </AppShell>
   );
