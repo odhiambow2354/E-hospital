@@ -20,7 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { dollar, plus, trash } from "lucide-react";
+import { DollarSign, Plus, Trash } from "lucide-react";
 
 const HospitalBill = () => {
   const { id } = useParams<{ id: string }>();
@@ -365,7 +365,7 @@ const HospitalBill = () => {
                         disabled={!newItem.description || !newItem.amount}
                         className="w-full"
                       >
-                        Add Item
+                        <Plus className="mr-1" /> Add Item
                       </Button>
                     </div>
                   </div>
@@ -405,7 +405,7 @@ const HospitalBill = () => {
                                   size="icon"
                                   onClick={() => removeBillItem(item.id)}
                                 >
-                                  <trash className="h-4 w-4" />
+                                  <Trash className="h-4 w-4" />
                                 </Button>
                               </TableCell>
                             </TableRow>
