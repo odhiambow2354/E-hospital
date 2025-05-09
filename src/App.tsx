@@ -22,6 +22,13 @@ import KinPatientView from "./pages/kin/PatientView";
 import VideoCall from "./pages/VideoCall";
 import NotFound from "./pages/NotFound";
 
+// Nurse form pages
+import AddVitalsForm from "./pages/nurse/forms/AddVitalsForm";
+import AddTreatmentForm from "./pages/nurse/forms/AddTreatmentForm";
+import AddMedicationForm from "./pages/nurse/forms/AddMedicationForm";
+import UpdatePatientStatusForm from "./pages/nurse/forms/UpdatePatientStatusForm";
+import AddInvestigationForm from "./pages/nurse/forms/AddInvestigationForm";
+
 // Components
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -95,6 +102,31 @@ const App = () => {
               <Route path="/nurse/patients/:id" element={
                 <ProtectedRoute allowedRoles={['nurse']}>
                   <PatientDetail />
+                </ProtectedRoute>
+              } />
+              <Route path="/nurse/patients/:id/vitals/new" element={
+                <ProtectedRoute allowedRoles={['nurse']}>
+                  <AddVitalsForm />
+                </ProtectedRoute>
+              } />
+              <Route path="/nurse/patients/:id/treatment/new" element={
+                <ProtectedRoute allowedRoles={['nurse']}>
+                  <AddTreatmentForm />
+                </ProtectedRoute>
+              } />
+              <Route path="/nurse/patients/:id/medication/new" element={
+                <ProtectedRoute allowedRoles={['nurse']}>
+                  <AddMedicationForm />
+                </ProtectedRoute>
+              } />
+              <Route path="/nurse/patients/:id/status/new" element={
+                <ProtectedRoute allowedRoles={['nurse']}>
+                  <UpdatePatientStatusForm />
+                </ProtectedRoute>
+              } />
+              <Route path="/nurse/patients/:id/investigation/new" element={
+                <ProtectedRoute allowedRoles={['nurse']}>
+                  <AddInvestigationForm />
                 </ProtectedRoute>
               } />
               
