@@ -166,7 +166,7 @@ const HospitalBill = () => {
     
     toast({
       title: "Payment Added",
-      description: `Payment of $${paymentAmount.toFixed(2)} has been recorded.`,
+      description: `Payment of KES ${paymentAmount.toFixed(2)} has been recorded.`,
     });
   };
   
@@ -258,12 +258,12 @@ const HospitalBill = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="p-4 rounded-md bg-muted">
                     <div className="text-sm text-muted-foreground">Total Amount</div>
-                    <div className="text-2xl font-bold">${bill.totalAmount.toFixed(2)}</div>
+                    <div className="text-2xl font-bold">KES {bill.totalAmount.toFixed(2)}</div>
                   </div>
                   
                   <div className="p-4 rounded-md bg-muted">
                     <div className="text-sm text-muted-foreground">Paid Amount</div>
-                    <div className="text-2xl font-bold">${bill.paidAmount.toFixed(2)}</div>
+                    <div className="text-2xl font-bold">KES {bill.paidAmount.toFixed(2)}</div>
                   </div>
                   
                   <div className="p-4 rounded-md bg-muted">
@@ -278,7 +278,7 @@ const HospitalBill = () => {
                   <h3 className="text-lg font-medium mb-2">Add Payment</h3>
                   <div className="flex items-end gap-4">
                     <div className="space-y-2 flex-1">
-                      <Label htmlFor="paymentAmount">Payment Amount ($)</Label>
+                      <Label htmlFor="paymentAmount">Payment Amount (KES)</Label>
                       <Input
                         id="paymentAmount"
                         type="number"
@@ -319,7 +319,7 @@ const HospitalBill = () => {
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="amount">Amount ($)</Label>
+                      <Label htmlFor="amount">Amount (KES)</Label>
                       <Input
                         id="amount"
                         name="amount"
@@ -397,7 +397,7 @@ const HospitalBill = () => {
                               <TableCell className="capitalize">{item.category}</TableCell>
                               <TableCell>{format(new Date(item.date), 'MMM d, yyyy')}</TableCell>
                               <TableCell className="text-right font-medium">
-                                ${item.amount.toFixed(2)}
+                                KES {item.amount.toFixed(2)}
                               </TableCell>
                               <TableCell>
                                 <Button
@@ -417,7 +417,7 @@ const HospitalBill = () => {
                             Total:
                           </TableCell>
                           <TableCell className="text-right font-bold">
-                            ${bill.totalAmount.toFixed(2)}
+                            KES {bill.totalAmount.toFixed(2)}
                           </TableCell>
                           <TableCell></TableCell>
                         </TableRow>
