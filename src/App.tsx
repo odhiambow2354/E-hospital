@@ -18,6 +18,8 @@ import PatientList from "./pages/admin/PatientList";
 import AddPatient from "./pages/admin/AddPatient";
 import NursePatientList from "./pages/nurse/PatientList";
 import PatientDetail from "./pages/nurse/PatientDetail";
+import UpdatePatient from "./pages/nurse/UpdatePatient";
+import HospitalBill from "./pages/nurse/HospitalBill";
 import KinPatientView from "./pages/kin/PatientView";
 import VideoCall from "./pages/VideoCall";
 import NotFound from "./pages/NotFound";
@@ -102,6 +104,16 @@ const App = () => {
               <Route path="/nurse/patients/:id" element={
                 <ProtectedRoute allowedRoles={['nurse']}>
                   <PatientDetail />
+                </ProtectedRoute>
+              } />
+              <Route path="/nurse/patients/:id/update" element={
+                <ProtectedRoute allowedRoles={['nurse']}>
+                  <UpdatePatient />
+                </ProtectedRoute>
+              } />
+              <Route path="/nurse/patients/:id/bill" element={
+                <ProtectedRoute allowedRoles={['nurse']}>
+                  <HospitalBill />
                 </ProtectedRoute>
               } />
               <Route path="/nurse/patients/:id/vitals/new" element={

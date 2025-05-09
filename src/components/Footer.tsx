@@ -14,16 +14,15 @@ export function Footer() {
   }
   
   return (
-    <footer className="py-3 px-4 border-t">
-      <div className="container flex flex-col sm:flex-row justify-between items-center gap-2">
+    <footer className="py-2 px-4 border-t">
+      <div className="container flex justify-between items-center">
         <div className="text-xs text-muted-foreground">
           &copy; {new Date().getFullYear()} MedTrack. All rights reserved.
         </div>
         
-        <div className="flex flex-row flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <a href="#" className="hover:underline">Terms of Service</a>
-          <a href="#" className="hover:underline">Privacy Policy</a>
-          <a href="#" className="hover:underline">Security</a>
+        <div className="flex gap-4 text-xs text-muted-foreground">
+          <a href="#" className="hover:underline">Terms</a>
+          <a href="#" className="hover:underline">Privacy</a>
           <a href="#" className="hover:underline">Contact</a>
         </div>
       </div>

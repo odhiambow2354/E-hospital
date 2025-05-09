@@ -167,7 +167,10 @@ const PatientDetail = () => {
           </div>
           <div className="flex flex-wrap gap-2 mt-2 sm:mt-0">
             <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm">
-              <Link to={`/nurse/patients/${patient.id}/update`}>Update</Link>
+              <Link to={`/nurse/patients/${patient.id}/update`}>Update Patient</Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm">
+              <Link to={`/nurse/patients/${patient.id}/bill`}>Manage Bill</Link>
             </Button>
             <Button variant="outline" size="sm" className="flex items-center gap-1 text-xs sm:text-sm" asChild>
               <Link to={`/video-call/${patient.id}`}>

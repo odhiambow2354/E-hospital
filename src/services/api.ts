@@ -628,3 +628,18 @@ export const updatePatientStatus = async (status: Omit<PatientStatus, 'id'>): Pr
   MOCK_STATUS[status.patientId].push(newStatus);
   return { ...newStatus };
 };
+
+// Additional API functions for bill management
+export const updateBill = async (patientId: string, bill: Bill): Promise<Bill> => {
+  await delay(500);
+  
+  // If bill exists, update it
+  if (MOCK_BILLS[patientId]) {
+    MOCK_BILLS[patientId] = { ...bill };
+  } else {
+    // If bill doesn't exist yet, create a new one
+    MOCK_BILLS[patientId] = { ...bill };
+  }
+  
+  return { ...MOCK_BILLS[patientId] };
+};
