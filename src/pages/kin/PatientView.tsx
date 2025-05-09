@@ -36,8 +36,10 @@ import { format } from "date-fns";
 import { useToast } from "@/components/ui/use-toast";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Link } from "react-router-dom";
-import { Video } from "lucide-react";
+import { FileText, PhoneCall, PhoneIncoming, PhoneOutgoing, Pill, Video } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const KinPatientView = () => {
   // For demo purposes, we're showing the first patient in our data
@@ -52,8 +54,12 @@ const KinPatientView = () => {
   const [investigations, setInvestigations] = useState<Investigation[]>([]);
   const [bill, setBill] = useState<Bill | null>(null);
   const [loading, setLoading] = useState(true);
+  const [callDialogOpen, setCallDialogOpen] = useState(false);
+  const [callStatus, setCallStatus] = useState<'idle' | 'calling' | 'receiving' | 'ongoing'>('idle');
+  const [callerName, setCallerName] = useState('');
   const { toast } = useToast();
   const { user } = useAuth();
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     const fetchPatientData = async () => {
@@ -94,6 +100,62 @@ const KinPatientView = () => {
     
     fetchPatientData();
   }, [patientId, toast]);
+
+  // Simulate incoming call
+  useEffect(() => {
+    const incomingCallTimer = setTimeout(() => {
+      // Random chance of receiving a call for demo purposes
+      if (Math.random() > 0.85 && callStatus === 'idle') {
+        const isNurse = Math.random() > 0.5;
+        setCallerName(isNurse ? "Nurse Smith" : "John Doe (Patient)");
+        setCallStatus('receiving');
+        setCallDialogOpen(true);
+      }
+    }, 45000); // 45 seconds after page load
+
+    return () => clearTimeout(incomingCallTimer);
+  }, [callStatus]);
+  
+  const handleStartCall = () => {
+    setCallStatus('calling');
+    setCallerName(patient?.name || 'Patient');
+    setCallDialogOpen(true);
+    
+    // Simulate call connecting after 2 seconds
+    setTimeout(() => {
+      setCallStatus('ongoing');
+      toast({
+        title: "Call Connected",
+        description: `You are now speaking with ${patient?.name}`,
+      });
+    }, 2000);
+  };
+  
+  const handleAnswerCall = () => {
+    setCallStatus('ongoing');
+    toast({
+      title: "Call Connected",
+      description: `You are now speaking with ${callerName}`,
+    });
+  };
+  
+  const handleEndCall = () => {
+    setCallDialogOpen(false);
+    setCallStatus('idle');
+    toast({
+      title: "Call Ended",
+      description: "The call has been disconnected",
+    });
+  };
+  
+  const handleRejectCall = () => {
+    setCallDialogOpen(false);
+    setCallStatus('idle');
+    toast({
+      title: "Call Rejected",
+      description: "The incoming call was rejected",
+    });
+  };
   
   if (loading) {
     return (
@@ -142,6 +204,10 @@ const KinPatientView = () => {
             </div>
           </div>
           <div className="flex gap-2">
+            <Button variant="outline" className="flex items-center gap-1" onClick={handleStartCall}>
+              <PhoneCall className="h-4 w-4" />
+              <span>Call Patient</span>
+            </Button>
             <Button variant="outline" className="flex items-center gap-1" asChild>
               <Link to={`/video-call/${patient.id}`}>
                 <Video className="h-4 w-4" />
@@ -190,11 +256,13 @@ const KinPatientView = () => {
           
           <div className="lg:col-span-3 space-y-6">
             <Tabs defaultValue="vitals">
-              <TabsList className="mb-4">
+              <TabsList className="mb-4 overflow-x-auto flex whitespace-nowrap">
                 <TabsTrigger value="vitals">Vital Signs</TabsTrigger>
                 <TabsTrigger value="treatments">Treatments</TabsTrigger>
                 <TabsTrigger value="medications">Medications</TabsTrigger>
+                <TabsTrigger value="prescriptions">Prescriptions</TabsTrigger>
                 <TabsTrigger value="status">Status</TabsTrigger>
+                <TabsTrigger value="tests">Medical Tests</TabsTrigger>
                 <TabsTrigger value="bill">Hospital Bill</TabsTrigger>
               </TabsList>
               
@@ -205,22 +273,32 @@ const KinPatientView = () => {
                     <CardDescription>Recent vital measurements</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div className="h-[300px]">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={chartData}>
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="time" />
-                          <YAxis />
-                          <Tooltip />
-                          <Legend />
-                          <Line type="monotone" dataKey="temperature" stroke="#ff6b6b" name="Temperature (°C)" />
-                          <Line type="monotone" dataKey="heartRate" stroke="#4285F4" name="Heart Rate (bpm)" />
-                          <Line type="monotone" dataKey="bloodPressureSystolic" stroke="#1A73E8" name="BP Systolic (mmHg)" />
-                          <Line type="monotone" dataKey="bloodPressureDiastolic" stroke="#33C3F0" name="BP Diastolic (mmHg)" />
-                          <Line type="monotone" dataKey="oxygenSaturation" stroke="#82ca9d" name="O2 Saturation (%)" />
-                        </LineChart>
-                      </ResponsiveContainer>
-                    </div>
+                    {!isMobile && (
+                      <div className="h-[300px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={chartData}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="time" />
+                            <YAxis />
+                            <Tooltip />
+                            <Legend />
+                            <Line type="monotone" dataKey="temperature" stroke="#ff6b6b" name="Temperature (°C)" />
+                            <Line type="monotone" dataKey="heartRate" stroke="#4285F4" name="Heart Rate (bpm)" />
+                            <Line type="monotone" dataKey="bloodPressureSystolic" stroke="#1A73E8" name="BP Systolic (mmHg)" />
+                            <Line type="monotone" dataKey="bloodPressureDiastolic" stroke="#33C3F0" name="BP Diastolic (mmHg)" />
+                            <Line type="monotone" dataKey="oxygenSaturation" stroke="#82ca9d" name="O2 Saturation (%)" />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </div>
+                    )}
+                    
+                    {isMobile && (
+                      <div className="flex items-center justify-center p-4 bg-muted/50 rounded-lg mb-2">
+                        <div className="flex flex-col items-center text-center">
+                          <p className="text-sm text-muted-foreground">Charts are available on larger screens</p>
+                        </div>
+                      </div>
+                    )}
                     
                     <Separator />
                     
@@ -259,7 +337,10 @@ const KinPatientView = () => {
               <TabsContent value="treatments">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Treatments & Procedures</CardTitle>
+                    <CardTitle className="flex items-center gap-2">
+                      <FileText className="h-5 w-5" />
+                      <span>Treatments & Procedures</span>
+                    </CardTitle>
                     <CardDescription>Medical treatments and procedures</CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -360,6 +441,113 @@ const KinPatientView = () => {
                 </Card>
               </TabsContent>
               
+              <TabsContent value="prescriptions">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Pill className="h-5 w-5" />
+                      <span>Prescriptions</span>
+                    </CardTitle>
+                    <CardDescription>Current and upcoming prescriptions</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {medications.filter(med => med.status === 'active').length === 0 ? (
+                      <div className="text-center py-6">
+                        <p className="text-muted-foreground">No active prescriptions</p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {medications
+                          .filter(med => med.status === 'active')
+                          .map(medication => (
+                            <Card key={medication.id} className="border-l-4 border-l-primary">
+                              <CardContent className="p-4">
+                                <div className="flex justify-between">
+                                  <h3 className="font-semibold">{medication.name}</h3>
+                                  <Badge variant="outline">Active</Badge>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2 mt-2">
+                                  <div>
+                                    <p className="text-xs text-muted-foreground">Dosage</p>
+                                    <p className="text-sm">{medication.dosage}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-muted-foreground">Frequency</p>
+                                    <p className="text-sm">{medication.frequency}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-muted-foreground">Start Date</p>
+                                    <p className="text-sm">{format(new Date(medication.startDate), 'MMM d, yyyy')}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-muted-foreground">End Date</p>
+                                    <p className="text-sm">
+                                      {medication.endDate 
+                                        ? format(new Date(medication.endDate), 'MMM d, yyyy')
+                                        : 'Ongoing'
+                                      }
+                                    </p>
+                                  </div>
+                                </div>
+                                {medication.instructions && (
+                                  <div className="mt-2">
+                                    <p className="text-xs text-muted-foreground">Instructions</p>
+                                    <p className="text-sm mt-1 p-2 bg-muted rounded">{medication.instructions}</p>
+                                  </div>
+                                )}
+                              </CardContent>
+                            </Card>
+                          ))
+                        }
+                      </div>
+                    )}
+                    
+                    <Separator />
+                    
+                    <div className="space-y-2">
+                      <h3 className="font-medium">Completed & Discontinued Medications</h3>
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Medication</TableHead>
+                            <TableHead>Dosage</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>Dates</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {medications.filter(med => med.status !== 'active').length === 0 ? (
+                            <TableRow>
+                              <TableCell colSpan={4} className="text-center">No completed medications</TableCell>
+                            </TableRow>
+                          ) : (
+                            medications
+                              .filter(med => med.status !== 'active')
+                              .map(med => (
+                                <TableRow key={med.id}>
+                                  <TableCell className="font-medium">{med.name}</TableCell>
+                                  <TableCell>{med.dosage}</TableCell>
+                                  <TableCell>
+                                    <Badge 
+                                      variant={med.status === 'completed' ? 'secondary' : 'outline'}
+                                    >
+                                      {med.status}
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell>
+                                    {format(new Date(med.startDate), 'MMM d, yyyy')} - {" "}
+                                    {med.endDate ? format(new Date(med.endDate), 'MMM d, yyyy') : 'N/A'}
+                                  </TableCell>
+                                </TableRow>
+                              ))
+                          )}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
               <TabsContent value="status">
                 <Card>
                   <CardHeader>
@@ -414,6 +602,61 @@ const KinPatientView = () => {
                 </Card>
               </TabsContent>
               
+              <TabsContent value="tests">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Medical Tests</CardTitle>
+                    <CardDescription>Investigations and laboratory results</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Test Type</TableHead>
+                          <TableHead>Ordered Date</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead>Results</TableHead>
+                          <TableHead>Available Date</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {investigations.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={5} className="text-center">No investigations recorded</TableCell>
+                          </TableRow>
+                        ) : (
+                          investigations.map(investigation => (
+                            <TableRow key={investigation.id}>
+                              <TableCell className="font-medium capitalize">{investigation.type.replace('-', ' ')}</TableCell>
+                              <TableCell>{format(new Date(investigation.orderedDate), 'MMM d, yyyy')}</TableCell>
+                              <TableCell>
+                                <Badge 
+                                  variant={
+                                    investigation.status === 'completed' ? 'default' :
+                                    investigation.status === 'scheduled' ? 'secondary' :
+                                    investigation.status === 'ordered' ? 'outline' : 'destructive'
+                                  }
+                                  className={investigation.status === 'completed' ? 'bg-green-500 hover:bg-green-600' : ''}
+                                >
+                                  {investigation.status}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="max-w-[200px] truncate">{investigation.results || 'Pending'}</TableCell>
+                              <TableCell>
+                                {investigation.resultAvailableDate
+                                  ? format(new Date(investigation.resultAvailableDate), 'MMM d, yyyy')
+                                  : 'Pending'
+                                }
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
               <TabsContent value="bill">
                 <Card>
                   <CardHeader>
@@ -426,15 +669,15 @@ const KinPatientView = () => {
                         <div className="flex flex-col md:flex-row gap-6 md:gap-12">
                           <div>
                             <h3 className="text-sm font-medium mb-1">Total Amount</h3>
-                            <p className="text-3xl font-bold">${bill.totalAmount.toFixed(2)}</p>
+                            <p className="text-3xl font-bold">KES {bill.totalAmount.toFixed(2)}</p>
                           </div>
                           <div>
                             <h3 className="text-sm font-medium mb-1">Paid Amount</h3>
-                            <p className="text-3xl font-bold">${bill.paidAmount.toFixed(2)}</p>
+                            <p className="text-3xl font-bold">KES {bill.paidAmount.toFixed(2)}</p>
                           </div>
                           <div>
                             <h3 className="text-sm font-medium mb-1">Balance Due</h3>
-                            <p className="text-3xl font-bold">${(bill.totalAmount - bill.paidAmount).toFixed(2)}</p>
+                            <p className="text-3xl font-bold">KES {(bill.totalAmount - bill.paidAmount).toFixed(2)}</p>
                           </div>
                           <div>
                             <h3 className="text-sm font-medium mb-1">Due Date</h3>
@@ -471,12 +714,12 @@ const KinPatientView = () => {
                                   <TableCell className="font-medium">{item.description}</TableCell>
                                   <TableCell>{format(new Date(item.date), 'MMM d, yyyy')}</TableCell>
                                   <TableCell className="capitalize">{item.category}</TableCell>
-                                  <TableCell className="text-right">${item.amount.toFixed(2)}</TableCell>
+                                  <TableCell className="text-right">KES {item.amount.toFixed(2)}</TableCell>
                                 </TableRow>
                               ))}
                               <TableRow>
                                 <TableCell colSpan={3} className="font-bold text-right">Total</TableCell>
-                                <TableCell className="font-bold text-right">${bill.totalAmount.toFixed(2)}</TableCell>
+                                <TableCell className="font-bold text-right">KES {bill.totalAmount.toFixed(2)}</TableCell>
                               </TableRow>
                             </TableBody>
                           </Table>
@@ -494,6 +737,55 @@ const KinPatientView = () => {
           </div>
         </div>
       </div>
+      
+      {/* Call Dialog */}
+      <Dialog open={callDialogOpen} onOpenChange={setCallDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {callStatus === 'calling' && 'Calling...'}
+              {callStatus === 'receiving' && 'Incoming Call'}
+              {callStatus === 'ongoing' && 'Call Connected'}
+            </DialogTitle>
+            <DialogDescription>
+              {callStatus === 'receiving' 
+                ? `${callerName} is calling you`
+                : `Call with ${callerName}`
+              }
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex flex-col items-center justify-center p-6 space-y-6">
+            <div className="h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center">
+              {callStatus === 'receiving' && <PhoneIncoming className="h-12 w-12 text-primary animate-pulse" />}
+              {callStatus === 'calling' && <PhoneOutgoing className="h-12 w-12 text-primary animate-pulse" />}
+              {callStatus === 'ongoing' && <PhoneCall className="h-12 w-12 text-primary" />}
+            </div>
+            
+            <div>
+              <p className="text-xl font-medium">{callerName}</p>
+              {callStatus === 'ongoing' && <p className="text-sm text-center text-muted-foreground">Call duration: 00:00</p>}
+            </div>
+          </div>
+          
+          <div className="flex justify-center gap-4 mt-4">
+            {callStatus === 'receiving' ? (
+              <>
+                <Button variant="destructive" onClick={handleRejectCall}>
+                  Reject
+                </Button>
+                <Button variant="default" className="bg-green-500 hover:bg-green-600" onClick={handleAnswerCall}>
+                  Answer
+                </Button>
+              </>
+            ) : (
+              <Button variant="destructive" onClick={handleEndCall}>
+                End Call
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 };
