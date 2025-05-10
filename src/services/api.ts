@@ -5,7 +5,7 @@ const MOCK_PATIENTS: Patient[] = [
   {
     id: '1',
     name: 'John Doe',
-    age: 45,
+    age: 40,
     gender: 'male',
     roomNumber: '301',
     admissionDate: '2025-04-12',
@@ -15,19 +15,19 @@ const MOCK_PATIENTS: Patient[] = [
       name: 'Jane Doe',
       relationship: 'Wife',
       phone: '555-123-4567',
-      phoneNumber: '555-123-4567', // Added the phoneNumber field
+      phoneNumber: '+254777777777', // Added the phoneNumber field
       email: 'family@example.com'
     },
     doctor: {
       id: '201',
-      name: 'Dr. Sarah Wilson',
+      name: 'Dr. Sarah Job',
       specialization: 'Pulmonology'
     },
     isActive: true
   },
   {
     id: '2',
-    name: 'Mary Johnson',
+    name: 'Mary Makau',
     age: 67,
     gender: 'female',
     roomNumber: '205',
@@ -35,14 +35,14 @@ const MOCK_PATIENTS: Patient[] = [
     diagnosis: 'Hip fracture',
     doctor: {
       id: '202',
-      name: 'Dr. Robert Brown',
+      name: 'Dr. Robert Moseti',
       specialization: 'Orthopedics'
     },
     isActive: true
   },
   {
     id: '3',
-    name: 'David Chen',
+    name: 'David Maina',
     age: 32,
     gender: 'male',
     roomNumber: '118',
@@ -50,7 +50,7 @@ const MOCK_PATIENTS: Patient[] = [
     diagnosis: 'Appendicitis',
     doctor: {
       id: '203',
-      name: 'Dr. Emily Clark',
+      name: 'Dr. Emily Gor',
       specialization: 'General Surgery'
     },
     isActive: false

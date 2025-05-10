@@ -42,8 +42,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const KinPatientView = () => {
-  // For demo purposes, we're showing the first patient in our data
-  // In a real app, this would come from the user's relationship
+  // For demo purposes, let's show the first patient in dummy data
+  // Later, this would come from the user's relationship
   const patientId = "1";
   
   const [patient, setPatient] = useState<Patient | null>(null);
