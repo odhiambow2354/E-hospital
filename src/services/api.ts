@@ -8,7 +8,7 @@ const MOCK_PATIENTS: Patient[] = [
     age: 45,
     gender: 'male',
     roomNumber: '301',
-    admissionDate: '2023-04-12',
+    admissionDate: '2025-04-12',
     diagnosis: 'Pneumonia',
     nextOfKin: {
       id: '101',
@@ -31,7 +31,7 @@ const MOCK_PATIENTS: Patient[] = [
     age: 67,
     gender: 'female',
     roomNumber: '205',
-    admissionDate: '2023-05-03',
+    admissionDate: '2025-05-03',
     diagnosis: 'Hip fracture',
     doctor: {
       id: '202',
@@ -46,7 +46,7 @@ const MOCK_PATIENTS: Patient[] = [
     age: 32,
     gender: 'male',
     roomNumber: '118',
-    admissionDate: '2023-05-10',
+    admissionDate: '2025-05-10',
     diagnosis: 'Appendicitis',
     doctor: {
       id: '203',
@@ -62,7 +62,7 @@ const MOCK_VITALS: Record<string, VitalSigns[]> = {
     {
       id: 'v1',
       patientId: '1',
-      timestamp: '2023-05-15T08:30:00',
+      timestamp: '2025-05-15T08:30:00',
       temperature: 38.2,
       bloodPressureSystolic: 130,
       bloodPressureDiastolic: 85,
@@ -75,7 +75,7 @@ const MOCK_VITALS: Record<string, VitalSigns[]> = {
     {
       id: 'v2',
       patientId: '1',
-      timestamp: '2023-05-15T14:30:00',
+      timestamp: '2025-05-15T14:30:00',
       temperature: 37.8,
       bloodPressureSystolic: 125,
       bloodPressureDiastolic: 82,
@@ -88,7 +88,7 @@ const MOCK_VITALS: Record<string, VitalSigns[]> = {
     {
       id: 'v3',
       patientId: '1',
-      timestamp: '2023-05-15T20:30:00',
+      timestamp: '2025-05-15T20:30:00',
       temperature: 37.5,
       bloodPressureSystolic: 120,
       bloodPressureDiastolic: 80,
@@ -103,7 +103,7 @@ const MOCK_VITALS: Record<string, VitalSigns[]> = {
     {
       id: 'v4',
       patientId: '2',
-      timestamp: '2023-05-15T09:00:00',
+      timestamp: '2025-05-15T09:00:00',
       temperature: 36.8,
       bloodPressureSystolic: 140,
       bloodPressureDiastolic: 90,
@@ -120,7 +120,7 @@ const MOCK_TREATMENTS: Record<string, Treatment[]> = {
     {
       id: 't1',
       patientId: '1',
-      timestamp: '2023-05-15T10:00:00',
+      timestamp: '2025-05-15T10:00:00',
       description: 'IV Antibiotic administration',
       performedBy: 'Nurse Smith',
       type: 'medication',
@@ -129,7 +129,7 @@ const MOCK_TREATMENTS: Record<string, Treatment[]> = {
     {
       id: 't2',
       patientId: '1',
-      timestamp: '2023-05-15T16:00:00',
+      timestamp: '2025-05-15T16:00:00',
       description: 'Chest X-ray',
       performedBy: 'Dr. Wilson',
       type: 'test',
@@ -139,7 +139,7 @@ const MOCK_TREATMENTS: Record<string, Treatment[]> = {
     {
       id: 't3',
       patientId: '1',
-      timestamp: '2023-05-16T10:00:00',
+      timestamp: '2025-05-16T10:00:00',
       description: 'Blood culture',
       performedBy: 'Lab technician',
       type: 'test',
@@ -150,7 +150,7 @@ const MOCK_TREATMENTS: Record<string, Treatment[]> = {
     {
       id: 't4',
       patientId: '2',
-      timestamp: '2023-05-15T11:30:00',
+      timestamp: '2025-05-15T11:30:00',
       description: 'Physical therapy session',
       performedBy: 'PT Johnson',
       type: 'procedure',
@@ -167,8 +167,8 @@ const MOCK_MEDICATIONS: Record<string, Medication[]> = {
       name: 'Azithromycin',
       dosage: '500mg',
       frequency: 'Once daily',
-      startDate: '2023-05-13',
-      endDate: '2023-05-18',
+      startDate: '2025-05-13',
+      endDate: '2025-05-18',
       instructions: 'Take with food',
       status: 'active'
     },
@@ -178,7 +178,7 @@ const MOCK_MEDICATIONS: Record<string, Medication[]> = {
       name: 'Paracetamol',
       dosage: '1000mg',
       frequency: 'Every 6 hours as needed',
-      startDate: '2023-05-13',
+      startDate: '2025-05-13',
       instructions: 'For fever or pain',
       status: 'active'
     }
@@ -190,7 +190,7 @@ const MOCK_MEDICATIONS: Record<string, Medication[]> = {
       name: 'Tramadol',
       dosage: '50mg',
       frequency: 'Every 6 hours as needed',
-      startDate: '2023-05-03',
+      startDate: '2025-05-03',
       instructions: 'For pain management',
       status: 'active'
     },
@@ -200,7 +200,7 @@ const MOCK_MEDICATIONS: Record<string, Medication[]> = {
       name: 'Enoxaparin',
       dosage: '40mg',
       frequency: 'Once daily',
-      startDate: '2023-05-03',
+      startDate: '2025-05-03',
       instructions: 'Subcutaneous injection',
       status: 'active'
     }
@@ -213,28 +213,28 @@ const MOCK_INVESTIGATIONS: Record<string, Investigation[]> = {
       id: 'i1',
       patientId: '1',
       type: 'blood-test',
-      orderedDate: '2023-05-13',
-      scheduledDate: '2023-05-13',
+      orderedDate: '2025-05-13',
+      scheduledDate: '2025-05-13',
       status: 'completed',
       results: 'WBC elevated, CRP elevated',
-      resultAvailableDate: '2023-05-14'
+      resultAvailableDate: '2025-05-14'
     },
     {
       id: 'i2',
       patientId: '1',
       type: 'x-ray',
-      orderedDate: '2023-05-13',
-      scheduledDate: '2023-05-13',
+      orderedDate: '2025-05-13',
+      scheduledDate: '2025-05-13',
       status: 'completed',
       results: 'Bilateral lung infiltrates consistent with pneumonia',
-      resultAvailableDate: '2023-05-13'
+      resultAvailableDate: '2025-05-13'
     },
     {
       id: 'i3',
       patientId: '1',
       type: 'blood-test',
-      orderedDate: '2023-05-16',
-      scheduledDate: '2023-05-16',
+      orderedDate: '2025-05-16',
+      scheduledDate: '2025-05-16',
       status: 'scheduled'
     }
   ],
@@ -243,21 +243,21 @@ const MOCK_INVESTIGATIONS: Record<string, Investigation[]> = {
       id: 'i4',
       patientId: '2',
       type: 'x-ray',
-      orderedDate: '2023-05-03',
-      scheduledDate: '2023-05-03',
+      orderedDate: '2025-05-03',
+      scheduledDate: '2025-05-03',
       status: 'completed',
       results: 'Right hip fracture',
-      resultAvailableDate: '2023-05-03'
+      resultAvailableDate: '2025-05-03'
     },
     {
       id: 'i5',
       patientId: '2',
       type: 'blood-test',
-      orderedDate: '2023-05-03',
-      scheduledDate: '2023-05-04',
+      orderedDate: '2025-05-03',
+      scheduledDate: '2025-05-04',
       status: 'completed',
       results: 'Normal CBC, Electrolytes within range',
-      resultAvailableDate: '2023-05-04'
+      resultAvailableDate: '2025-05-04'
     }
   ]
 };
@@ -268,42 +268,42 @@ const MOCK_BILLS: Record<string, Bill> = {
     patientId: '1',
     totalAmount: 2500,
     paidAmount: 0,
-    dueDate: '2023-06-15',
+    dueDate: '2025-06-15',
     status: 'pending',
     items: [
       {
         id: 'bi1',
         description: 'Room charges (3 days)',
         amount: 1200,
-        date: '2023-05-15',
+        date: '2025-05-15',
         category: 'room'
       },
       {
         id: 'bi2',
         description: 'Medication',
         amount: 350,
-        date: '2023-05-15',
+        date: '2025-05-15',
         category: 'medication'
       },
       {
         id: 'bi3',
         description: 'Radiology services',
         amount: 450,
-        date: '2023-05-15',
+        date: '2025-05-15',
         category: 'procedure'
       },
       {
         id: 'bi4',
         description: 'Laboratory tests',
         amount: 300,
-        date: '2023-05-15',
+        date: '2025-05-15',
         category: 'procedure'
       },
       {
         id: 'bi5',
         description: 'Doctor consultation',
         amount: 200,
-        date: '2023-05-15',
+        date: '2025-05-15',
         category: 'consultation'
       }
     ]
@@ -313,42 +313,42 @@ const MOCK_BILLS: Record<string, Bill> = {
     patientId: '2',
     totalAmount: 7800,
     paidAmount: 2000,
-    dueDate: '2023-06-15',
+    dueDate: '2025-06-15',
     status: 'partial',
     items: [
       {
         id: 'bi6',
         description: 'Room charges (10 days)',
         amount: 4000,
-        date: '2023-05-15',
+        date: '2025-05-15',
         category: 'room'
       },
       {
         id: 'bi7',
         description: 'Hip surgery',
         amount: 2500,
-        date: '2023-05-04',
+        date: '2025-05-04',
         category: 'procedure'
       },
       {
         id: 'bi8',
         description: 'Medication',
         amount: 600,
-        date: '2023-05-15',
+        date: '2025-05-15',
         category: 'medication'
       },
       {
         id: 'bi9',
         description: 'Physiotherapy sessions',
         amount: 500,
-        date: '2023-05-15',
+        date: '2025-05-15',
         category: 'procedure'
       },
       {
         id: 'bi10',
         description: 'Doctor consultations',
         amount: 200,
-        date: '2023-05-15',
+        date: '2025-05-15',
         category: 'consultation'
       }
     ]
@@ -360,7 +360,7 @@ const MOCK_STATUS: Record<string, PatientStatus[]> = {
     {
       id: 'ps1',
       patientId: '1',
-      timestamp: '2023-05-15T08:30:00',
+      timestamp: '2025-05-15T08:30:00',
       breathing: 'difficulty',
       mobility: 'bedridden',
       eating: 'normal',
@@ -370,7 +370,7 @@ const MOCK_STATUS: Record<string, PatientStatus[]> = {
     {
       id: 'ps2',
       patientId: '1',
-      timestamp: '2023-05-15T20:30:00',
+      timestamp: '2025-05-15T20:30:00',
       breathing: 'normal',
       mobility: 'assisted',
       eating: 'normal',
@@ -382,7 +382,7 @@ const MOCK_STATUS: Record<string, PatientStatus[]> = {
     {
       id: 'ps3',
       patientId: '2',
-      timestamp: '2023-05-15T09:00:00',
+      timestamp: '2025-05-15T09:00:00',
       breathing: 'normal',
       mobility: 'assisted',
       eating: 'normal',
@@ -396,27 +396,27 @@ const MOCK_ALERTS: Alert[] = [
   {
     id: 'a1',
     patientId: '1',
-    timestamp: '2023-05-15T13:45:00',
+    timestamp: '2025-05-15T13:45:00',
     message: 'Patient reporting increased chest pain',
     type: 'emergency',
     status: 'resolved',
     acknowledgedBy: 'Nurse Smith',
-    acknowledgedAt: '2023-05-15T13:50:00'
+    acknowledgedAt: '2025-05-15T13:50:00'
   },
   {
     id: 'a2',
     patientId: '2',
-    timestamp: '2023-05-15T10:30:00',
+    timestamp: '2025-05-15T10:30:00',
     message: 'Patient due for pain medication',
     type: 'reminder',
     status: 'acknowledged',
     acknowledgedBy: 'Nurse Johnson',
-    acknowledgedAt: '2023-05-15T10:35:00'
+    acknowledgedAt: '2025-05-15T10:35:00'
   },
   {
     id: 'a3',
     patientId: '1',
-    timestamp: '2023-05-16T08:00:00',
+    timestamp: '2025-05-16T08:00:00',
     message: 'Blood test scheduled',
     type: 'reminder',
     status: 'active'
