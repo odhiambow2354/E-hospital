@@ -14,8 +14,8 @@ const MOCK_PATIENTS: Patient[] = [
       id: '101',
       name: 'Jane Doe',
       relationship: 'Wife',
-      phone: '555-123-4567',
-      phoneNumber: '+254777777777', // Added the phoneNumber field
+      phone: '+254777777777',
+      phoneNumber: '555-123-4567', // Added the phoneNumber field
       email: 'family@example.com'
     },
     doctor: {
