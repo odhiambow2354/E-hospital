@@ -117,7 +117,7 @@ const Index = () => {
         <div className="container mx-auto px-3 md:px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             <div>
-              <h3 className="text-lg md:text-xl font-bold mb-3 md:mb-4">HealthLink</h3>
+              <h3 className="text-lg md:text-xl font-bold mb-3 md:mb-4">KisumuSpecialist</h3>
               <p className="text-sm md:text-base text-gray-300">
                 Connecting healthcare and families for better outcomes.
               </p>
@@ -134,10 +134,10 @@ const Index = () => {
             <div>
               <h3 className="text-lg md:text-xl font-bold mb-3 md:mb-4">Contact</h3>
               <p className="text-sm md:text-base text-gray-300">
-                123 Medical Drive<br />
-                Healthcare City, MD 20814<br />
-                support@healthlink.com<br />
-                (123) 456-7890
+                Kisumu Specialist Hospital<br />
+                Kisumu City, MD 20814<br />
+                support@kisumuspecialist.com<br />
+                (+2547) 456-78900
               </p>
             </div>
           </div>

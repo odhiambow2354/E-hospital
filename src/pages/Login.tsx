@@ -37,8 +37,8 @@ const Login = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">HealthLink</h1>
-          <p className="text-gray-600">Virtual Hospital Visit Portal</p>
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">Welcome to  </h1>
+          <p className="text-gray-600">Kisumu Specialist Hospital Virtual Portal</p>
         </div>
         
         <Card className="shadow-lg">
@@ -77,9 +77,9 @@ const Login = () => {
               <div className="rounded-lg bg-blue-50 p-3 text-sm">
                 <h3 className="font-medium text-primary mb-1">Demo Accounts:</h3>
                 <ul className="space-y-1 text-gray-700 text-xs">
-                  <li>Admin: admin@hospital.com (any password)</li>
-                  <li>Nurse: nurse@hospital.com (any password)</li>
-                  <li>Family: family@example.com (any password)</li>
+                  <li>Admin: admin@hospital.com (enter password)</li>
+                  <li>Nurse: nurse@hospital.com (enter password)</li>
+                  <li>Family: family@hospital.com (enter password)</li>
                 </ul>
               </div>
             </CardContent>
