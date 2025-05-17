@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +27,7 @@ const AddMedicationForm: React.FC<AddMedicationFormProps> = ({ patientId, open, 
   const [submitting, setSubmitting] = useState(false);
   const { toast } = useToast();
   
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
@@ -43,50 +44,51 @@ const AddMedicationForm: React.FC<AddMedicationFormProps> = ({ patientId, open, 
     onClose();
   };
 
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!formData.name || !formData.dosage || !formData.frequency || !formData.startDate) {
-    toast({
-      title: "Error",
-      description: "Please fill all required fields.",
-      variant: "destructive"
-    });
-    return;
-  }
-  
-  setSubmitting(true);
-  try {
-    const newMedication = await addMedication({
-      patientId,
-      name: formData.name,
-      dosage: formData.dosage,
-      frequency: formData.frequency,
-      startDate: formData.startDate,
-      endDate: formData.endDate || "",
-      instructions: formData.instructions || "",
-      status: 'active',
-      createdAt: new Date().toISOString(), // Added missing required field
-      updatedAt: new Date().toISOString()  // Added missing required field
-    });
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.name || !formData.dosage || !formData.frequency || !formData.startDate) {
+      toast({
+        title: "Error",
+        description: "Please fill all required fields.",
+        variant: "destructive"
+      });
+      return;
+    }
     
-    toast({
-      title: "Success",
-      description: "Medication has been added successfully."
-    });
-    
-    onSuccess(newMedication);
-    handleClose();
-  } catch (error) {
-    console.error("Error adding medication:", error);
-    toast({
-      title: "Error",
-      description: "Failed to add medication. Please try again.",
-      variant: "destructive"
-    });
-  } finally {
-    setSubmitting(false);
-  }
-};
+    setSubmitting(true);
+    try {
+      const timestamp = new Date().toISOString();
+      const newMedication = await addMedication({
+        patientId,
+        name: formData.name,
+        dosage: formData.dosage,
+        frequency: formData.frequency,
+        startDate: formData.startDate,
+        endDate: formData.endDate || "",
+        instructions: formData.instructions || "",
+        status: 'active',
+        createdAt: timestamp,
+        updatedAt: timestamp
+      });
+      
+      toast({
+        title: "Success",
+        description: "Medication has been added successfully."
+      });
+      
+      onSuccess(newMedication);
+      handleClose();
+    } catch (error) {
+      console.error("Error adding medication:", error);
+      toast({
+        title: "Error",
+        description: "Failed to add medication. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onClose}>

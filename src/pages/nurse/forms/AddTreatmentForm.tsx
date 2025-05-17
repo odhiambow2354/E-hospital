@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   Dialog,
@@ -6,7 +7,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -26,7 +26,7 @@ interface AddTreatmentFormProps {
 const AddTreatmentForm: React.FC<AddTreatmentFormProps> = ({ patientId, open, onClose, onSuccess }) => {
   const [formData, setFormData] = useState({
     description: "",
-    type: "medication",
+    type: "medication" as "medication" | "procedure" | "test" | "other",
     performedBy: "",
     notes: ""
   });
@@ -39,54 +39,57 @@ const AddTreatmentForm: React.FC<AddTreatmentFormProps> = ({ patientId, open, on
   };
   
   const handleSelectChange = (value: string) => {
-    setFormData(prev => ({ ...prev, type: value }));
+    setFormData(prev => ({ 
+      ...prev, 
+      type: value as "medication" | "procedure" | "test" | "other" 
+    }));
   };
 
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!formData.description || !formData.type) {
-    toast({
-      title: "Error",
-      description: "Please fill all required fields.",
-      variant: "destructive"
-    });
-    return;
-  }
-  
-  setSubmitting(true);
-  try {
-    const timestamp = new Date().toISOString();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.description || !formData.type) {
+      toast({
+        title: "Error",
+        description: "Please fill all required fields.",
+        variant: "destructive"
+      });
+      return;
+    }
     
-    const newTreatment = await addTreatment({
-      patientId,
-      timestamp: timestamp,
-      description: formData.description,
-      type: formData.type,
-      performedBy: formData.performedBy || "Staff",
-      notes: formData.notes || "",
-      status: 'completed',
-      createdAt: timestamp, // Added missing required field
-      updatedAt: timestamp  // Added missing required field
-    });
-    
-    toast({
-      title: "Success",
-      description: "Treatment has been recorded successfully."
-    });
-    
-    onSuccess(newTreatment);
-    handleClose();
-  } catch (error) {
-    console.error("Error adding treatment:", error);
-    toast({
-      title: "Error",
-      description: "Failed to record treatment. Please try again.",
-      variant: "destructive"
-    });
-  } finally {
-    setSubmitting(false);
-  }
-};
+    setSubmitting(true);
+    try {
+      const timestamp = new Date().toISOString();
+      
+      const newTreatment = await addTreatment({
+        patientId,
+        timestamp: timestamp,
+        description: formData.description,
+        type: formData.type,
+        performedBy: formData.performedBy || "Staff",
+        notes: formData.notes || "",
+        status: 'completed',
+        createdAt: timestamp,
+        updatedAt: timestamp
+      });
+      
+      toast({
+        title: "Success",
+        description: "Treatment has been recorded successfully."
+      });
+      
+      onSuccess(newTreatment);
+      handleClose();
+    } catch (error) {
+      console.error("Error adding treatment:", error);
+      toast({
+        title: "Error",
+        description: "Failed to record treatment. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleClose = () => {
     onClose();
@@ -125,7 +128,10 @@ const handleSubmit = async (e: React.FormEvent) => {
             <Label htmlFor="type" className="text-right">
               Type
             </Label>
-            <Select onValueChange={handleSelectChange}>
+            <Select 
+              value={formData.type} 
+              onValueChange={handleSelectChange}
+            >
               <SelectTrigger id="type" className="col-span-3">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>

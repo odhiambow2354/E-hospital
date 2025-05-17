@@ -29,11 +29,11 @@ import SuperAdminDashboard from "./pages/superadmin/Dashboard";
 import FinanceBills from "./pages/finance/Bills";
 
 // Nurse form pages
-import AddVitalsForm from "./pages/nurse/forms/AddVitalsForm";
-import AddTreatmentForm from "./pages/nurse/forms/AddTreatmentForm";
-import AddMedicationForm from "./pages/nurse/forms/AddMedicationForm";
-import UpdatePatientStatusForm from "./pages/nurse/forms/UpdatePatientStatusForm";
-import AddInvestigationForm from "./pages/nurse/forms/AddInvestigationForm";
+import VitalsFormPage from "./pages/nurse/VitalsFormPage";
+import TreatmentFormPage from "./pages/nurse/TreatmentFormPage";
+import MedicationFormPage from "./pages/nurse/MedicationFormPage";
+import PatientStatusFormPage from "./pages/nurse/PatientStatusFormPage";
+import InvestigationFormPage from "./pages/nurse/InvestigationFormPage";
 
 // Components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -131,27 +131,27 @@ const App = () => {
               } />
               <Route path="/nurse/patients/:id/vitals/new" element={
                 <ProtectedRoute allowedRoles={['nurse']}>
-                  <AddVitalsForm />
+                  <VitalsFormPage />
                 </ProtectedRoute>
               } />
               <Route path="/nurse/patients/:id/treatment/new" element={
                 <ProtectedRoute allowedRoles={['nurse']}>
-                  <AddTreatmentForm />
+                  <TreatmentFormPage />
                 </ProtectedRoute>
               } />
               <Route path="/nurse/patients/:id/medication/new" element={
                 <ProtectedRoute allowedRoles={['nurse']}>
-                  <AddMedicationForm />
+                  <MedicationFormPage />
                 </ProtectedRoute>
               } />
               <Route path="/nurse/patients/:id/status/new" element={
                 <ProtectedRoute allowedRoles={['nurse']}>
-                  <UpdatePatientStatusForm />
+                  <PatientStatusFormPage />
                 </ProtectedRoute>
               } />
               <Route path="/nurse/patients/:id/investigation/new" element={
                 <ProtectedRoute allowedRoles={['nurse']}>
-                  <AddInvestigationForm />
+                  <InvestigationFormPage />
                 </ProtectedRoute>
               } />
               
