@@ -11,8 +11,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
 import { Search, Filter, Plus, DollarSign } from "lucide-react";
-import { Bill, Patient } from "@/types"; // Fixed import
+import { Bill, Patient } from "@/types";
 import { getPatients } from "@/services/api";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 // Mock bills data
 const MOCK_BILLS: Bill[] = [
@@ -142,14 +143,20 @@ const FinanceBills = () => {
         const patientsData = await getPatients();
         setPatients(patientsData);
         
-        // Add patient names to bills
+        // Add patient names to bills, ensuring no Unknown Patient entries
         const billsWithPatientNames = MOCK_BILLS.map(bill => {
-          const patient = patientsData.find(p => p.id === bill.patientId) || { name: "Unknown Patient" };
+          const patient = patientsData.find(p => p.id === bill.patientId);
+          
+          // Skip bills that don't have a matching patient
+          if (!patient) {
+            return null;
+          }
+          
           return {
             ...bill,
             patientName: patient.name
           };
-        });
+        }).filter(bill => bill !== null) as BillWithPatientName[];
         
         setBills(billsWithPatientNames);
       } catch (error) {
@@ -184,8 +191,6 @@ const FinanceBills = () => {
       return;
     }
     
-    // In a real app, we would navigate to a form to add line items
-    // For now, let's just show a success message
     toast({
       title: "Success",
       description: "Redirecting to create bill",
@@ -320,77 +325,79 @@ const FinanceBills = () => {
             <CardTitle>Billing Records</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b">
-                    <th className="text-left py-3 px-2">Bill ID</th>
-                    <th className="text-left py-3 px-2">Patient</th>
-                    <th className="text-left py-3 px-2 hidden md:table-cell">Due Date</th>
-                    <th className="text-right py-3 px-2 hidden md:table-cell">Amount</th>
-                    <th className="text-right py-3 px-2">Balance</th>
-                    <th className="text-center py-3 px-2">Status</th>
-                    <th className="text-right py-3 px-2">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredBills.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="text-center py-6 text-muted-foreground">
-                        No bills found.
-                      </td>
+            <ScrollArea className="h-[calc(100vh-400px)] md:h-auto">
+              <div className="w-full">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-3 px-2">Bill ID</th>
+                      <th className="text-left py-3 px-2">Patient</th>
+                      <th className="text-left py-3 px-2 hidden md:table-cell">Due Date</th>
+                      <th className="text-right py-3 px-2 hidden md:table-cell">Amount</th>
+                      <th className="text-right py-3 px-2">Balance</th>
+                      <th className="text-center py-3 px-2">Status</th>
+                      <th className="text-right py-3 px-2">Actions</th>
                     </tr>
-                  ) : (
-                    filteredBills.map((bill) => (
-                      <tr key={bill.id} className="border-b">
-                        <td className="py-3 px-2">{bill.id}</td>
-                        <td className="py-3 px-2">{bill.patientName}</td>
-                        <td className="py-3 px-2 hidden md:table-cell">
-                          {new Date(bill.dueDate).toLocaleDateString()}
-                        </td>
-                        <td className="py-3 px-2 text-right hidden md:table-cell">
-                          {new Intl.NumberFormat("en-US", { 
-                            style: "currency", 
-                            currency: "KES",
-                            minimumFractionDigits: 0,
-                            maximumFractionDigits: 0 
-                          }).format(bill.totalAmount)}
-                        </td>
-                        <td className="py-3 px-2 text-right">
-                          {new Intl.NumberFormat("en-US", { 
-                            style: "currency", 
-                            currency: "KES",
-                            minimumFractionDigits: 0,
-                            maximumFractionDigits: 0 
-                          }).format(bill.totalAmount - bill.paidAmount)}
-                        </td>
-                        <td className="py-3 px-2 text-center">
-                          <Badge variant={getBadgeVariant(bill.status)} className="capitalize">
-                            {bill.status}
-                          </Badge>
-                        </td>
-                        <td className="py-3 px-2 text-right">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => navigate(`/finance/bills/${bill.patientId}`)}
-                          >
-                            View
-                          </Button>
+                  </thead>
+                  <tbody>
+                    {filteredBills.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="text-center py-6 text-muted-foreground">
+                          No bills found.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    ) : (
+                      filteredBills.map((bill) => (
+                        <tr key={bill.id} className="border-b">
+                          <td className="py-3 px-2">{bill.id}</td>
+                          <td className="py-3 px-2">{bill.patientName}</td>
+                          <td className="py-3 px-2 hidden md:table-cell">
+                            {new Date(bill.dueDate).toLocaleDateString()}
+                          </td>
+                          <td className="py-3 px-2 text-right hidden md:table-cell">
+                            {new Intl.NumberFormat("en-US", { 
+                              style: "currency", 
+                              currency: "KES",
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 0 
+                            }).format(bill.totalAmount)}
+                          </td>
+                          <td className="py-3 px-2 text-right">
+                            {new Intl.NumberFormat("en-US", { 
+                              style: "currency", 
+                              currency: "KES",
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 0 
+                            }).format(bill.totalAmount - bill.paidAmount)}
+                          </td>
+                          <td className="py-3 px-2 text-center">
+                            <Badge variant={getBadgeVariant(bill.status)} className="capitalize">
+                              {bill.status}
+                            </Badge>
+                          </td>
+                          <td className="py-3 px-2 text-right">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => navigate(`/finance/bills/${bill.patientId}`)}
+                            >
+                              View
+                            </Button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </ScrollArea>
           </CardContent>
         </Card>
       </div>
       
-      {/* Add Bill Dialog */}
+      {/* Add Bill Dialog - Only showing patients already in the system */}
       <Dialog open={showAddBillDialog} onOpenChange={setShowAddBillDialog}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Create New Bill</DialogTitle>
             <DialogDescription>
@@ -405,12 +412,18 @@ const FinanceBills = () => {
                 <SelectTrigger id="patient">
                   <SelectValue placeholder="Select patient" />
                 </SelectTrigger>
-                <SelectContent>
-                  {patients.map((patient) => (
-                    <SelectItem key={patient.id} value={patient.id}>
-                      {patient.name}
+                <SelectContent className="max-h-[300px]">
+                  {patients.length > 0 ? (
+                    patients.map((patient) => (
+                      <SelectItem key={patient.id} value={patient.id}>
+                        {patient.name}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <SelectItem value="no-patients" disabled>
+                      No patients available
                     </SelectItem>
-                  ))}
+                  )}
                 </SelectContent>
               </Select>
             </div>

@@ -39,6 +39,7 @@ import { FileText, PhoneCall, PhoneIncoming, PhoneOutgoing, Pill, Video } from "
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const KinPatientView = () => {
   // For demo purposes, let's show the first patient in dummy data
@@ -192,12 +193,12 @@ const KinPatientView = () => {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold mb-1">{patient.name}</h1>
+            <h1 className="text-3xl font-bold mb-1">{patient?.name}</h1>
             <div className="flex items-center gap-2">
               <p className="text-muted-foreground">
-                {patient.age} years • {patient.gender} • Room {patient.roomNumber || "N/A"}
+                {patient?.age} years • {patient?.gender} • Room {patient?.roomNumber || "N/A"}
               </p>
-              {patient.isActive && (
+              {patient?.isActive && (
                 <Badge variant="default" className="bg-green-500 hover:bg-green-600">Active</Badge>
               )}
             </div>
@@ -208,7 +209,7 @@ const KinPatientView = () => {
               <span>Call Patient</span>
             </Button>
             <Button variant="outline" className="flex items-center gap-1" asChild>
-              <Link to={`/video-call/${patient.id}`}>
+              <Link to={`/video-call/${patient?.id}`}>
                 <Video className="h-4 w-4" />
                 <span>Video Call</span>
               </Link>
@@ -224,23 +225,23 @@ const KinPatientView = () => {
             <CardContent className="space-y-4">
               <div>
                 <h3 className="font-semibold text-sm mb-1">Diagnosis</h3>
-                <p>{patient.diagnosis || "Not specified"}</p>
+                <p>{patient?.diagnosis || "Not specified"}</p>
               </div>
               <div>
                 <h3 className="font-semibold text-sm mb-1">Admission Date</h3>
-                <p>{format(new Date(patient.admissionDate), 'MMMM d, yyyy')}</p>
+                <p>{patient?.admissionDate ? format(new Date(patient.admissionDate), 'MMMM d, yyyy') : "N/A"}</p>
               </div>
               <div>
                 <h3 className="font-semibold text-sm mb-1">Primary Doctor</h3>
-                <p>{patient.doctor?.name || "Not assigned"}</p>
-                {patient.doctor?.specialization && (
+                <p>{patient?.doctor?.name || "Not assigned"}</p>
+                {patient?.doctor?.specialization && (
                   <p className="text-sm text-muted-foreground">{patient.doctor.specialization}</p>
                 )}
               </div>
               <Separator />
               <div>
                 <h3 className="font-semibold text-sm mb-1">Next of Kin</h3>
-                {patient.nextOfKin ? (
+                {patient?.nextOfKin ? (
                   <>
                     <p>{patient.nextOfKin.name}</p>
                     <p className="text-sm text-muted-foreground">{patient.nextOfKin.relationship}</p>
@@ -254,485 +255,491 @@ const KinPatientView = () => {
           </Card>
           
           <div className="lg:col-span-3 space-y-6">
-            <Tabs defaultValue="vitals">
-              <TabsList className="mb-4 overflow-x-auto flex whitespace-nowrap">
-                <TabsTrigger value="vitals">Vital Signs</TabsTrigger>
-                <TabsTrigger value="treatments">Treatments</TabsTrigger>
-                <TabsTrigger value="medications">Medications</TabsTrigger>
-                <TabsTrigger value="prescriptions">Prescriptions</TabsTrigger>
-                <TabsTrigger value="status">Status</TabsTrigger>
-                <TabsTrigger value="tests">Medical Tests</TabsTrigger>
-                <TabsTrigger value="bill">Hospital Bill</TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="vitals">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Vital Signs</CardTitle>
-                    <CardDescription>Recent vital measurements</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {!isMobile && (
-                      <div className="h-[300px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <LineChart data={chartData}>
-                            <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis dataKey="time" />
-                            <YAxis />
-                            <Tooltip />
-                            <Legend />
-                            <Line type="monotone" dataKey="temperature" stroke="#ff6b6b" name="Temperature (°C)" />
-                            <Line type="monotone" dataKey="heartRate" stroke="#4285F4" name="Heart Rate (bpm)" />
-                            <Line type="monotone" dataKey="bloodPressureSystolic" stroke="#1A73E8" name="BP Systolic (mmHg)" />
-                            <Line type="monotone" dataKey="bloodPressureDiastolic" stroke="#33C3F0" name="BP Diastolic (mmHg)" />
-                            <Line type="monotone" dataKey="oxygenSaturation" stroke="#82ca9d" name="O2 Saturation (%)" />
-                          </LineChart>
-                        </ResponsiveContainer>
-                      </div>
-                    )}
-                    
-                    {isMobile && (
-                      <div className="flex items-center justify-center p-4 bg-muted/50 rounded-lg mb-2">
-                        <div className="flex flex-col items-center text-center">
-                          <p className="text-sm text-muted-foreground">Charts are available on larger screens</p>
+            <ScrollArea className="w-full">
+              <Tabs defaultValue="vitals" className="w-full">
+                <TabsList className="mb-4 w-full overflow-x-auto flex whitespace-nowrap">
+                  <TabsTrigger value="vitals">Vital Signs</TabsTrigger>
+                  <TabsTrigger value="treatments">Treatments</TabsTrigger>
+                  <TabsTrigger value="medications">Medications</TabsTrigger>
+                  <TabsTrigger value="prescriptions">Prescriptions</TabsTrigger>
+                  <TabsTrigger value="status">Status</TabsTrigger>
+                  <TabsTrigger value="tests">Medical Tests</TabsTrigger>
+                  <TabsTrigger value="bill">Hospital Bill</TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="vitals">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Vital Signs</CardTitle>
+                      <CardDescription>Recent vital measurements</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {!isMobile && (
+                        <div className="h-[300px]">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <LineChart data={chartData}>
+                              <CartesianGrid strokeDasharray="3 3" />
+                              <XAxis dataKey="time" />
+                              <YAxis />
+                              <Tooltip />
+                              <Legend />
+                              <Line type="monotone" dataKey="temperature" stroke="#ff6b6b" name="Temperature (°C)" />
+                              <Line type="monotone" dataKey="heartRate" stroke="#4285F4" name="Heart Rate (bpm)" />
+                              <Line type="monotone" dataKey="bloodPressureSystolic" stroke="#1A73E8" name="BP Systolic (mmHg)" />
+                              <Line type="monotone" dataKey="bloodPressureDiastolic" stroke="#33C3F0" name="BP Diastolic (mmHg)" />
+                              <Line type="monotone" dataKey="oxygenSaturation" stroke="#82ca9d" name="O2 Saturation (%)" />
+                            </LineChart>
+                          </ResponsiveContainer>
                         </div>
-                      </div>
-                    )}
-                    
-                    <Separator />
-                    
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Time</TableHead>
-                          <TableHead>Temp (°C)</TableHead>
-                          <TableHead>BP (mmHg)</TableHead>
-                          <TableHead>Heart Rate</TableHead>
-                          <TableHead>O₂ Sat (%)</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {vitalSigns.length === 0 ? (
-                          <TableRow>
-                            <TableCell colSpan={5} className="text-center">No vital signs recorded</TableCell>
-                          </TableRow>
-                        ) : (
-                          vitalSigns.map(vital => (
-                            <TableRow key={vital.id}>
-                              <TableCell>{format(new Date(vital.timestamp), 'MMM d, HH:mm')}</TableCell>
-                              <TableCell>{vital.temperature}</TableCell>
-                              <TableCell>{vital.bloodPressureSystolic}/{vital.bloodPressureDiastolic}</TableCell>
-                              <TableCell>{vital.heartRate}</TableCell>
-                              <TableCell>{vital.oxygenSaturation || '-'}</TableCell>
+                      )}
+                      
+                      {isMobile && (
+                        <div className="flex items-center justify-center p-4 bg-muted/50 rounded-lg mb-2">
+                          <div className="flex flex-col items-center text-center">
+                            <p className="text-sm text-muted-foreground">Charts are available on larger screens</p>
+                          </div>
+                        </div>
+                      )}
+                      
+                      <Separator />
+                      
+                      <ScrollArea className="h-[300px]">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Time</TableHead>
+                              <TableHead>Temp (°C)</TableHead>
+                              <TableHead>BP (mmHg)</TableHead>
+                              <TableHead>Heart Rate</TableHead>
+                              <TableHead>O₂ Sat (%)</TableHead>
                             </TableRow>
-                          ))
-                        )}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              
-              <TabsContent value="treatments">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <FileText className="h-5 w-5" />
-                      <span>Treatments & Procedures</span>
-                    </CardTitle>
-                    <CardDescription>Medical treatments and procedures</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Date & Time</TableHead>
-                          <TableHead>Description</TableHead>
-                          <TableHead>Performed By</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead>Results</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {treatments.length === 0 ? (
+                          </TableHeader>
+                          <TableBody>
+                            {vitalSigns.length === 0 ? (
+                              <TableRow>
+                                <TableCell colSpan={5} className="text-center">No vital signs recorded</TableCell>
+                              </TableRow>
+                            ) : (
+                              vitalSigns.map(vital => (
+                                <TableRow key={vital.id}>
+                                  <TableCell>{format(new Date(vital.timestamp), 'MMM d, HH:mm')}</TableCell>
+                                  <TableCell>{vital.temperature}</TableCell>
+                                  <TableCell>{vital.bloodPressureSystolic}/{vital.bloodPressureDiastolic}</TableCell>
+                                  <TableCell>{vital.heartRate}</TableCell>
+                                  <TableCell>{vital.oxygenSaturation || '-'}</TableCell>
+                                </TableRow>
+                              ))
+                            )}
+                          </TableBody>
+                        </Table>
+                      </ScrollArea>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+                
+                <TabsContent value="treatments">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <FileText className="h-5 w-5" />
+                        <span>Treatments & Procedures</span>
+                      </CardTitle>
+                      <CardDescription>Medical treatments and procedures</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Table>
+                        <TableHeader>
                           <TableRow>
-                            <TableCell colSpan={5} className="text-center">No treatments recorded</TableCell>
+                            <TableHead>Date & Time</TableHead>
+                            <TableHead>Description</TableHead>
+                            <TableHead>Performed By</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>Results</TableHead>
                           </TableRow>
-                        ) : (
-                          treatments.map(treatment => (
-                            <TableRow key={treatment.id}>
-                              <TableCell>{format(new Date(treatment.timestamp), 'MMM d, HH:mm')}</TableCell>
-                              <TableCell className="font-medium">{treatment.description}</TableCell>
-                              <TableCell>{treatment.performedBy}</TableCell>
-                              <TableCell>
-                                <Badge 
-                                  variant={
-                                    treatment.status === 'completed' ? 'default' :
-                                    treatment.status === 'in-progress' ? 'secondary' :
-                                    treatment.status === 'scheduled' ? 'outline' : 'destructive'
-                                  }
-                                  className={
-                                    treatment.status === 'completed' ? 'bg-green-500 hover:bg-green-600' :
-                                    treatment.status === 'cancelled' ? 'bg-destructive' : ''
-                                  }
-                                >
-                                  {treatment.status}
-                                </Badge>
-                              </TableCell>
-                              <TableCell>{treatment.results || '-'}</TableCell>
+                        </TableHeader>
+                        <TableBody>
+                          {treatments.length === 0 ? (
+                            <TableRow>
+                              <TableCell colSpan={5} className="text-center">No treatments recorded</TableCell>
                             </TableRow>
-                          ))
-                        )}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              
-              <TabsContent value="medications">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Medications</CardTitle>
-                    <CardDescription>Current and past medications</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Medication</TableHead>
-                          <TableHead>Dosage</TableHead>
-                          <TableHead>Frequency</TableHead>
-                          <TableHead>Start Date</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead>Instructions</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {medications.length === 0 ? (
-                          <TableRow>
-                            <TableCell colSpan={6} className="text-center">No medications recorded</TableCell>
-                          </TableRow>
-                        ) : (
-                          medications.map(medication => (
-                            <TableRow key={medication.id}>
-                              <TableCell className="font-medium">{medication.name}</TableCell>
-                              <TableCell>{medication.dosage}</TableCell>
-                              <TableCell>{medication.frequency}</TableCell>
-                              <TableCell>{format(new Date(medication.startDate), 'MMM d, yyyy')}</TableCell>
-                              <TableCell>
-                                <Badge 
-                                  variant={
-                                    medication.status === 'active' ? 'default' :
-                                    medication.status === 'completed' ? 'secondary' : 'outline'
-                                  }
-                                  className={medication.status === 'active' ? 'bg-green-500 hover:bg-green-600' : ''}
-                                >
-                                  {medication.status}
-                                </Badge>
-                              </TableCell>
-                              <TableCell>{medication.instructions || '-'}</TableCell>
-                            </TableRow>
-                          ))
-                        )}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              
-              <TabsContent value="prescriptions">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Pill className="h-5 w-5" />
-                      <span>Prescriptions</span>
-                    </CardTitle>
-                    <CardDescription>Current and upcoming prescriptions</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {medications.filter(med => med.status === 'active').length === 0 ? (
-                      <div className="text-center py-6">
-                        <p className="text-muted-foreground">No active prescriptions</p>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {medications
-                          .filter(med => med.status === 'active')
-                          .map(medication => (
-                            <Card key={medication.id} className="border-l-4 border-l-primary">
-                              <CardContent className="p-4">
-                                <div className="flex justify-between">
-                                  <h3 className="font-semibold">{medication.name}</h3>
-                                  <Badge variant="outline">Active</Badge>
-                                </div>
-                                <div className="grid grid-cols-2 gap-2 mt-2">
-                                  <div>
-                                    <p className="text-xs text-muted-foreground">Dosage</p>
-                                    <p className="text-sm">{medication.dosage}</p>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs text-muted-foreground">Frequency</p>
-                                    <p className="text-sm">{medication.frequency}</p>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs text-muted-foreground">Start Date</p>
-                                    <p className="text-sm">{format(new Date(medication.startDate), 'MMM d, yyyy')}</p>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs text-muted-foreground">End Date</p>
-                                    <p className="text-sm">
-                                      {medication.endDate 
-                                        ? format(new Date(medication.endDate), 'MMM d, yyyy')
-                                        : 'Ongoing'
-                                      }
-                                    </p>
-                                  </div>
-                                </div>
-                                {medication.instructions && (
-                                  <div className="mt-2">
-                                    <p className="text-xs text-muted-foreground">Instructions</p>
-                                    <p className="text-sm mt-1 p-2 bg-muted rounded">{medication.instructions}</p>
-                                  </div>
-                                )}
-                              </CardContent>
-                            </Card>
-                          ))
-                        }
-                      </div>
-                    )}
-                    
-                    <Separator />
-                    
-                    <div className="space-y-2">
-                      <h3 className="font-medium">Completed & Discontinued Medications</h3>
+                          ) : (
+                            treatments.map(treatment => (
+                              <TableRow key={treatment.id}>
+                                <TableCell>{format(new Date(treatment.timestamp), 'MMM d, HH:mm')}</TableCell>
+                                <TableCell className="font-medium">{treatment.description}</TableCell>
+                                <TableCell>{treatment.performedBy}</TableCell>
+                                <TableCell>
+                                  <Badge 
+                                    variant={
+                                      treatment.status === 'completed' ? 'default' :
+                                      treatment.status === 'in-progress' ? 'secondary' :
+                                      treatment.status === 'scheduled' ? 'outline' : 'destructive'
+                                    }
+                                    className={
+                                      treatment.status === 'completed' ? 'bg-green-500 hover:bg-green-600' :
+                                      treatment.status === 'cancelled' ? 'bg-destructive' : ''
+                                    }
+                                  >
+                                    {treatment.status}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell>{treatment.results || '-'}</TableCell>
+                              </TableRow>
+                            ))
+                          )}
+                        </TableBody>
+                      </Table>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+                
+                <TabsContent value="medications">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Medications</CardTitle>
+                      <CardDescription>Current and past medications</CardDescription>
+                    </CardHeader>
+                    <CardContent>
                       <Table>
                         <TableHeader>
                           <TableRow>
                             <TableHead>Medication</TableHead>
                             <TableHead>Dosage</TableHead>
+                            <TableHead>Frequency</TableHead>
+                            <TableHead>Start Date</TableHead>
                             <TableHead>Status</TableHead>
-                            <TableHead>Dates</TableHead>
+                            <TableHead>Instructions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {medications.filter(med => med.status !== 'active').length === 0 ? (
+                          {medications.length === 0 ? (
                             <TableRow>
-                              <TableCell colSpan={4} className="text-center">No completed medications</TableCell>
+                              <TableCell colSpan={6} className="text-center">No medications recorded</TableCell>
                             </TableRow>
                           ) : (
-                            medications
-                              .filter(med => med.status !== 'active')
-                              .map(med => (
-                                <TableRow key={med.id}>
-                                  <TableCell className="font-medium">{med.name}</TableCell>
-                                  <TableCell>{med.dosage}</TableCell>
-                                  <TableCell>
-                                    <Badge 
-                                      variant={med.status === 'completed' ? 'secondary' : 'outline'}
-                                    >
-                                      {med.status}
-                                    </Badge>
-                                  </TableCell>
-                                  <TableCell>
-                                    {format(new Date(med.startDate), 'MMM d, yyyy')} - {" "}
-                                    {med.endDate ? format(new Date(med.endDate), 'MMM d, yyyy') : 'N/A'}
-                                  </TableCell>
-                                </TableRow>
-                              ))
+                            medications.map(medication => (
+                              <TableRow key={medication.id}>
+                                <TableCell className="font-medium">{medication.name}</TableCell>
+                                <TableCell>{medication.dosage}</TableCell>
+                                <TableCell>{medication.frequency}</TableCell>
+                                <TableCell>{format(new Date(medication.startDate), 'MMM d, yyyy')}</TableCell>
+                                <TableCell>
+                                  <Badge 
+                                    variant={
+                                      medication.status === 'active' ? 'default' :
+                                      medication.status === 'completed' ? 'secondary' : 'outline'
+                                    }
+                                    className={medication.status === 'active' ? 'bg-green-500 hover:bg-green-600' : ''}
+                                  >
+                                    {medication.status}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell>{medication.instructions || '-'}</TableCell>
+                              </TableRow>
+                            ))
                           )}
                         </TableBody>
                       </Table>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              
-              <TabsContent value="status">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Patient Status</CardTitle>
-                    <CardDescription>Overall condition and status updates</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    {patientStatus.length === 0 ? (
-                      <div className="text-center py-8 text-muted-foreground">
-                        No status updates recorded
-                      </div>
-                    ) : (
-                      patientStatus.map((status, index) => (
-                        <div key={status.id} className="border rounded-lg p-4 mb-4">
-                          <div className="flex justify-between items-start">
-                            <div>
-                              <p className="text-sm text-muted-foreground">
-                                {format(new Date(status.timestamp), 'MMMM d, yyyy • HH:mm')}
-                              </p>
-                            </div>
-                          </div>
-                          
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-                            <div>
-                              <h4 className="text-sm font-medium">Breathing</h4>
-                              <p className="capitalize">{status.breathing}</p>
-                            </div>
-                            <div>
-                              <h4 className="text-sm font-medium">Mobility</h4>
-                              <p className="capitalize">{status.mobility}</p>
-                            </div>
-                            <div>
-                              <h4 className="text-sm font-medium">Eating</h4>
-                              <p className="capitalize">{status.eating}</p>
-                            </div>
-                            <div>
-                              <h4 className="text-sm font-medium">Consciousness</h4>
-                              <p className="capitalize">{status.consciousness}</p>
-                            </div>
-                          </div>
-                          
-                          {status.notes && (
-                            <div className="mt-4 bg-muted/50 p-3 rounded">
-                              <h4 className="text-sm font-medium mb-1">Notes</h4>
-                              <p className="text-sm">{status.notes}</p>
-                            </div>
-                          )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+                
+                <TabsContent value="prescriptions">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Pill className="h-5 w-5" />
+                        <span>Prescriptions</span>
+                      </CardTitle>
+                      <CardDescription>Current and upcoming prescriptions</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                      {medications.filter(med => med.status === 'active').length === 0 ? (
+                        <div className="text-center py-6">
+                          <p className="text-muted-foreground">No active prescriptions</p>
                         </div>
-                      ))
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              
-              <TabsContent value="tests">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Medical Tests</CardTitle>
-                    <CardDescription>Investigations and laboratory results</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Test Type</TableHead>
-                          <TableHead>Ordered Date</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead>Results</TableHead>
-                          <TableHead>Available Date</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {investigations.length === 0 ? (
-                          <TableRow>
-                            <TableCell colSpan={5} className="text-center">No investigations recorded</TableCell>
-                          </TableRow>
-                        ) : (
-                          investigations.map(investigation => (
-                            <TableRow key={investigation.id}>
-                              <TableCell className="font-medium capitalize">{investigation.type.replace('-', ' ')}</TableCell>
-                              <TableCell>{format(new Date(investigation.orderedDate), 'MMM d, yyyy')}</TableCell>
-                              <TableCell>
-                                <Badge 
-                                  variant={
-                                    investigation.status === 'completed' ? 'default' :
-                                    investigation.status === 'scheduled' ? 'secondary' :
-                                    investigation.status === 'ordered' ? 'outline' : 'destructive'
-                                  }
-                                  className={investigation.status === 'completed' ? 'bg-green-500 hover:bg-green-600' : ''}
-                                >
-                                  {investigation.status}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="max-w-[200px] truncate">{investigation.results || 'Pending'}</TableCell>
-                              <TableCell>
-                                {investigation.resultAvailableDate
-                                  ? format(new Date(investigation.resultAvailableDate), 'MMM d, yyyy')
-                                  : 'Pending'
-                                }
-                              </TableCell>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {medications
+                            .filter(med => med.status === 'active')
+                            .map(medication => (
+                              <Card key={medication.id} className="border-l-4 border-l-primary">
+                                <CardContent className="p-4">
+                                  <div className="flex justify-between">
+                                    <h3 className="font-semibold">{medication.name}</h3>
+                                    <Badge variant="outline">Active</Badge>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-2 mt-2">
+                                    <div>
+                                      <p className="text-xs text-muted-foreground">Dosage</p>
+                                      <p className="text-sm">{medication.dosage}</p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs text-muted-foreground">Frequency</p>
+                                      <p className="text-sm">{medication.frequency}</p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs text-muted-foreground">Start Date</p>
+                                      <p className="text-sm">{format(new Date(medication.startDate), 'MMM d, yyyy')}</p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs text-muted-foreground">End Date</p>
+                                      <p className="text-sm">
+                                        {medication.endDate 
+                                          ? format(new Date(medication.endDate), 'MMM d, yyyy')
+                                          : 'Ongoing'
+                                        }
+                                      </p>
+                                    </div>
+                                  </div>
+                                  {medication.instructions && (
+                                    <div className="mt-2">
+                                      <p className="text-xs text-muted-foreground">Instructions</p>
+                                      <p className="text-sm mt-1 p-2 bg-muted rounded">{medication.instructions}</p>
+                                    </div>
+                                  )}
+                                </CardContent>
+                              </Card>
+                            ))
+                          }
+                        </div>
+                      )}
+                      
+                      <Separator />
+                      
+                      <div className="space-y-2">
+                        <h3 className="font-medium">Completed & Discontinued Medications</h3>
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Medication</TableHead>
+                              <TableHead>Dosage</TableHead>
+                              <TableHead>Status</TableHead>
+                              <TableHead>Dates</TableHead>
                             </TableRow>
-                          ))
-                        )}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              
-              <TabsContent value="bill">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Hospital Bill</CardTitle>
-                    <CardDescription>Current charges and payment information</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {bill ? (
-                      <>
-                        <div className="flex flex-col md:flex-row gap-6 md:gap-12">
-                          <div>
-                            <h3 className="text-sm font-medium mb-1">Total Amount</h3>
-                            <p className="text-3xl font-bold">KES {bill.totalAmount.toFixed(2)}</p>
-                          </div>
-                          <div>
-                            <h3 className="text-sm font-medium mb-1">Paid Amount</h3>
-                            <p className="text-3xl font-bold">KES {bill.paidAmount.toFixed(2)}</p>
-                          </div>
-                          <div>
-                            <h3 className="text-sm font-medium mb-1">Balance Due</h3>
-                            <p className="text-3xl font-bold">KES {(bill.totalAmount - bill.paidAmount).toFixed(2)}</p>
-                          </div>
-                          <div>
-                            <h3 className="text-sm font-medium mb-1">Due Date</h3>
-                            <p className="text-xl">{format(new Date(bill.dueDate), 'MMMM d, yyyy')}</p>
-                            <Badge 
-                              variant={
-                                bill.status === 'paid' ? 'default' :
-                                bill.status === 'partial' ? 'secondary' :
-                                bill.status === 'pending' ? 'outline' : 'destructive'
-                              }
-                              className={bill.status === 'paid' ? 'bg-green-500 hover:bg-green-600' : ''}
-                            >
-                              {bill.status}
-                            </Badge>
-                          </div>
-                        </div>
-                        
-                        <Separator />
-                        
-                        <div>
-                          <h3 className="text-lg font-medium mb-4">Bill Items</h3>
-                          <Table>
-                            <TableHeader>
+                          </TableHeader>
+                          <TableBody>
+                            {medications.filter(med => med.status !== 'active').length === 0 ? (
                               <TableRow>
-                                <TableHead>Description</TableHead>
-                                <TableHead>Date</TableHead>
-                                <TableHead>Category</TableHead>
-                                <TableHead className="text-right">Amount</TableHead>
+                                <TableCell colSpan={4} className="text-center">No completed medications</TableCell>
                               </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                              {bill.items.map(item => (
-                                <TableRow key={item.id}>
-                                  <TableCell className="font-medium">{item.description}</TableCell>
-                                  <TableCell>{format(new Date(item.date), 'MMM d, yyyy')}</TableCell>
-                                  <TableCell className="capitalize">{item.category}</TableCell>
-                                  <TableCell className="text-right">KES {item.amount.toFixed(2)}</TableCell>
-                                </TableRow>
-                              ))}
-                              <TableRow>
-                                <TableCell colSpan={3} className="font-bold text-right">Total</TableCell>
-                                <TableCell className="font-bold text-right">KES {bill.totalAmount.toFixed(2)}</TableCell>
-                              </TableRow>
-                            </TableBody>
-                          </Table>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="text-center py-8 text-muted-foreground">
-                        No billing information available
+                            ) : (
+                              medications
+                                .filter(med => med.status !== 'active')
+                                .map(med => (
+                                  <TableRow key={med.id}>
+                                    <TableCell className="font-medium">{med.name}</TableCell>
+                                    <TableCell>{med.dosage}</TableCell>
+                                    <TableCell>
+                                      <Badge 
+                                        variant={med.status === 'completed' ? 'secondary' : 'outline'}
+                                      >
+                                        {med.status}
+                                      </Badge>
+                                    </TableCell>
+                                    <TableCell>
+                                      {format(new Date(med.startDate), 'MMM d, yyyy')} - {" "}
+                                      {med.endDate ? format(new Date(med.endDate), 'MMM d, yyyy') : 'N/A'}
+                                    </TableCell>
+                                  </TableRow>
+                                ))
+                            )}
+                          </TableBody>
+                        </Table>
                       </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+                
+                <TabsContent value="status">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Patient Status</CardTitle>
+                      <CardDescription>Overall condition and status updates</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      {patientStatus.length === 0 ? (
+                        <div className="text-center py-8 text-muted-foreground">
+                          No status updates recorded
+                        </div>
+                      ) : (
+                        patientStatus.map((status, index) => (
+                          <div key={status.id} className="border rounded-lg p-4 mb-4">
+                            <div className="flex justify-between items-start">
+                              <div>
+                                <p className="text-sm text-muted-foreground">
+                                  {format(new Date(status.timestamp), 'MMMM d, yyyy • HH:mm')}
+                                </p>
+                              </div>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                              <div>
+                                <h4 className="text-sm font-medium">Breathing</h4>
+                                <p className="capitalize">{status.breathing}</p>
+                              </div>
+                              <div>
+                                <h4 className="text-sm font-medium">Mobility</h4>
+                                <p className="capitalize">{status.mobility}</p>
+                              </div>
+                              <div>
+                                <h4 className="text-sm font-medium">Eating</h4>
+                                <p className="capitalize">{status.eating}</p>
+                              </div>
+                              <div>
+                                <h4 className="text-sm font-medium">Consciousness</h4>
+                                <p className="capitalize">{status.consciousness}</p>
+                              </div>
+                            </div>
+                            
+                            {status.notes && (
+                              <div className="mt-4 bg-muted/50 p-3 rounded">
+                                <h4 className="text-sm font-medium mb-1">Notes</h4>
+                                <p className="text-sm">{status.notes}</p>
+                              </div>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+                
+                <TabsContent value="tests">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Medical Tests</CardTitle>
+                      <CardDescription>Investigations and laboratory results</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Test Type</TableHead>
+                            <TableHead>Ordered Date</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>Results</TableHead>
+                            <TableHead>Available Date</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {investigations.length === 0 ? (
+                            <TableRow>
+                              <TableCell colSpan={5} className="text-center">No investigations recorded</TableCell>
+                            </TableRow>
+                          ) : (
+                            investigations.map(investigation => (
+                              <TableRow key={investigation.id}>
+                                <TableCell className="font-medium capitalize">{investigation.type.replace('-', ' ')}</TableCell>
+                                <TableCell>{format(new Date(investigation.orderedDate), 'MMM d, yyyy')}</TableCell>
+                                <TableCell>
+                                  <Badge 
+                                    variant={
+                                      investigation.status === 'completed' ? 'default' :
+                                      investigation.status === 'scheduled' ? 'secondary' :
+                                      investigation.status === 'ordered' ? 'outline' : 'destructive'
+                                    }
+                                    className={investigation.status === 'completed' ? 'bg-green-500 hover:bg-green-600' : ''}
+                                  >
+                                    {investigation.status}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell className="max-w-[200px] truncate">{investigation.results || 'Pending'}</TableCell>
+                                <TableCell>
+                                  {investigation.resultAvailableDate
+                                    ? format(new Date(investigation.resultAvailableDate), 'MMM d, yyyy')
+                                    : 'Pending'
+                                  }
+                                </TableCell>
+                              </TableRow>
+                            ))
+                          )}
+                        </TableBody>
+                      </Table>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+                
+                <TabsContent value="bill">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Hospital Bill</CardTitle>
+                      <CardDescription>Current charges and payment information</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                      {bill ? (
+                        <>
+                          <div className="flex flex-col md:flex-row gap-6 md:gap-12">
+                            <div>
+                              <h3 className="text-sm font-medium mb-1">Total Amount</h3>
+                              <p className="text-3xl font-bold">KES {bill.totalAmount.toFixed(0)}</p>
+                            </div>
+                            <div>
+                              <h3 className="text-sm font-medium mb-1">Paid Amount</h3>
+                              <p className="text-3xl font-bold">KES {bill.paidAmount.toFixed(0)}</p>
+                            </div>
+                            <div>
+                              <h3 className="text-sm font-medium mb-1">Balance Due</h3>
+                              <p className="text-3xl font-bold">KES {(bill.totalAmount - bill.paidAmount).toFixed(0)}</p>
+                            </div>
+                            <div>
+                              <h3 className="text-sm font-medium mb-1">Due Date</h3>
+                              <p className="text-xl">{format(new Date(bill.dueDate), 'MMMM d, yyyy')}</p>
+                              <Badge 
+                                variant={
+                                  bill.status === 'paid' ? 'default' :
+                                  bill.status === 'partial' ? 'secondary' :
+                                  bill.status === 'pending' ? 'outline' : 'destructive'
+                                }
+                                className={bill.status === 'paid' ? 'bg-green-500 hover:bg-green-600' : ''}
+                              >
+                                {bill.status}
+                              </Badge>
+                            </div>
+                          </div>
+                          
+                          <Separator />
+                          
+                          <div>
+                            <h3 className="text-lg font-medium mb-4">Bill Items</h3>
+                            <ScrollArea className="h-[300px]">
+                              <Table>
+                                <TableHeader>
+                                  <TableRow>
+                                    <TableHead>Description</TableHead>
+                                    <TableHead>Date</TableHead>
+                                    <TableHead>Category</TableHead>
+                                    <TableHead className="text-right">Amount</TableHead>
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {bill.items.map(item => (
+                                    <TableRow key={item.id}>
+                                      <TableCell className="font-medium">{item.description}</TableCell>
+                                      <TableCell>{format(new Date(item.date), 'MMM d, yyyy')}</TableCell>
+                                      <TableCell className="capitalize">{item.category}</TableCell>
+                                      <TableCell className="text-right">KES {item.amount.toFixed(0)}</TableCell>
+                                    </TableRow>
+                                  ))}
+                                  <TableRow>
+                                    <TableCell colSpan={3} className="font-bold text-right">Total</TableCell>
+                                    <TableCell className="font-bold text-right">KES {bill.totalAmount.toFixed(0)}</TableCell>
+                                  </TableRow>
+                                </TableBody>
+                              </Table>
+                            </ScrollArea>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                          No billing information available
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
+            </ScrollArea>
           </div>
         </div>
       </div>
