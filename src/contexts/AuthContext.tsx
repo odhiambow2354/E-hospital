@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { User, UserRole, Notification } from "@/types";
 import { useToast } from "@/components/ui/use-toast";
@@ -42,27 +43,47 @@ const MOCK_NOTIFICATIONS: Notification[] = [
 const MOCK_USERS: (User & { password: string })[] = [
   {
     id: "1",
+    name: "Super Admin",
+    email: "superadmin@system.com",
+    role: "superadmin",
+    password: "superadmin123",
+    avatar: "https://api.dicebear.com/7.x/initials/svg?seed=SA&background=%23E53935&textColor=white",
+  },
+  {
+    id: "2",
     name: "Admin User",
     email: "admin@hospital.com",
     role: "admin",
     password: "admin123",
+    hospitalId: "hosp-001",
     avatar: "https://api.dicebear.com/7.x/initials/svg?seed=AU&background=%231A73E8&textColor=white",
   },
   {
-    id: "2",
+    id: "3",
     name: "Nurse Smith",
     email: "nurse@hospital.com",
     role: "nurse",
     password: "nurse123",
+    hospitalId: "hosp-001",
     avatar: "https://api.dicebear.com/7.x/initials/svg?seed=NS&background=%2333C3F0&textColor=white",
   },
   {
-    id: "3",
-    name: "Family Member",
-    email: "family@hospital.com",
+    id: "4",
+    name: "Family Member KNH",
+    email: "family@knh.com",
     role: "kin",
-    password: "kin123",
+    password: "family123",
+    hospitalId: "hosp-002",
     avatar: "https://api.dicebear.com/7.x/initials/svg?seed=FM&background=%234285F4&textColor=white",
+  },
+  {
+    id: "5",
+    name: "Finance Officer",
+    email: "finance@hospital.com",
+    role: "finance",
+    password: "finance123",
+    hospitalId: "hosp-001",
+    avatar: "https://api.dicebear.com/7.x/initials/svg?seed=FO&background=%23009688&textColor=white",
   },
 ];
 
@@ -95,9 +116,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const redirectAfterLogin = () => {
     if (!user) return;
     const routes: Record<UserRole, string> = {
+      superadmin: "/superadmin/dashboard",
       admin: "/admin/dashboard",
       nurse: "/nurse/patients",
       kin: "/kin/patient",
+      finance: "/finance/bills",
     };
     window.location.href = routes[user.role];
   };

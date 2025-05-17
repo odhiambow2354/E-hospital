@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -25,6 +25,64 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { Hospital } from "@/types";
+import { useAuth } from "@/contexts/AuthContext";
+
+// Relationship options
+const relationshipOptions = [
+  "Father",
+  "Mother",
+  "Son",
+  "Daughter",
+  "Brother",
+  "Sister",
+  "Spouse",
+  "Grandparent",
+  "Grandchild",
+  "Uncle",
+  "Aunt",
+  "Cousin",
+  "Friend",
+  "Guardian",
+  "Other"
+];
+
+// Mock hospitals data
+const MOCK_HOSPITALS: Hospital[] = [
+  {
+    id: "hosp-001",
+    name: "Kisumu Specialist Hospital",
+    location: "Kisumu City",
+    contactNumber: "+254712345678",
+    email: "info@kisumuspecialist.com",
+    website: "https://kisumuspecialist.com",
+    isActive: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  },
+  {
+    id: "hosp-002",
+    name: "Kenyatta National Hospital",
+    location: "Nairobi",
+    contactNumber: "+254723456789",
+    email: "info@knh.com",
+    website: "https://knh.org",
+    isActive: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  },
+  {
+    id: "hosp-003",
+    name: "Nairobi Hospital",
+    location: "Nairobi",
+    contactNumber: "+254734567890",
+    email: "info@nairobihospital.com",
+    website: "https://nairobihospital.com",
+    isActive: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  }
+];
 
 // Form schema with validation
 const formSchema = z.object({
@@ -32,7 +90,8 @@ const formSchema = z.object({
   age: z.string().refine((val) => !isNaN(parseInt(val)) && parseInt(val) > 0 && parseInt(val) < 120, {
     message: "Age must be a valid number between 1 and 120"
   }),
-  gender: z.enum(["male", "female", "other"]),
+  gender: z.enum(["Male", "Female", "Other"]),
+  hospitalId: z.string().min(1, { message: "Hospital is required" }),
   roomNumber: z.string().optional(),
   diagnosis: z.string().optional(),
   // Validate Kenyan phone number format (e.g., +254XXXXXXXXX or 07XXXXXXXX)
@@ -69,13 +128,17 @@ const AddPatient = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hospitals, setHospitals] = useState<Hospital[]>(MOCK_HOSPITALS);
+  const [selectedHospital, setSelectedHospital] = useState<Hospital | null>(null);
+  const { user } = useAuth();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
       age: "",
-      gender: "male",
+      gender: "Male",
+      hospitalId: user?.hospitalId || "",
       roomNumber: "",
       diagnosis: "",
       phoneNumber: "",
@@ -88,6 +151,26 @@ const AddPatient = () => {
       doctorSpecialization: "",
     },
   });
+
+  useEffect(() => {
+    // If user has a hospitalId, select that hospital
+    if (user?.hospitalId) {
+      const userHospital = hospitals.find(h => h.id === user.hospitalId);
+      if (userHospital) {
+        setSelectedHospital(userHospital);
+        form.setValue("hospitalId", userHospital.id);
+      }
+    }
+  }, [user, hospitals, form]);
+
+  // When hospital selection changes, update the selected hospital
+  useEffect(() => {
+    const hospitalId = form.watch("hospitalId");
+    const hospital = hospitals.find(h => h.id === hospitalId);
+    if (hospital) {
+      setSelectedHospital(hospital);
+    }
+  }, [form.watch("hospitalId"), hospitals]);
 
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
@@ -131,6 +214,52 @@ const AddPatient = () => {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <div className="space-y-4">
+                <h2 className="text-xl font-semibold">Hospital Information</h2>
+                
+                <FormField
+                  control={form.control}
+                  name="hospitalId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Hospital</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select hospital" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {hospitals.map((hospital) => (
+                            <SelectItem key={hospital.id} value={hospital.id}>
+                              {hospital.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {selectedHospital && (
+                  <div className="bg-blue-50 p-4 rounded-lg space-y-2 text-sm">
+                    <div><span className="font-semibold">Hospital:</span> {selectedHospital.name}</div>
+                    <div><span className="font-semibold">Location:</span> {selectedHospital.location}</div>
+                    <div><span className="font-semibold">Contact:</span> {selectedHospital.contactNumber}</div>
+                    <div><span className="font-semibold">Email:</span> {selectedHospital.email}</div>
+                    {selectedHospital.website && (
+                      <div>
+                        <span className="font-semibold">Website:</span>{" "}
+                        <a href={selectedHospital.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                          {selectedHospital.website}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-4 pt-4 border-t">
                 <h2 className="text-xl font-semibold">Patient Information</h2>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -177,9 +306,9 @@ const AddPatient = () => {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="male">Male</SelectItem>
-                            <SelectItem value="female">Female</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
+                            <SelectItem value="Male">Male</SelectItem>
+                            <SelectItem value="Female">Female</SelectItem>
+                            <SelectItem value="Other">Other</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -271,9 +400,20 @@ const AddPatient = () => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Relationship</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Spouse" {...field} />
-                        </FormControl>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select relationship" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {relationshipOptions.map((option) => (
+                              <SelectItem key={option} value={option}>
+                                {option}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}

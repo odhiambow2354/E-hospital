@@ -24,6 +24,10 @@ import KinPatientView from "./pages/kin/PatientView";
 import VideoCall from "./pages/VideoCall";
 import NotFound from "./pages/NotFound";
 
+// New Pages
+import SuperAdminDashboard from "./pages/superadmin/Dashboard";
+import FinanceBills from "./pages/finance/Bills";
+
 // Nurse form pages
 import AddVitalsForm from "./pages/nurse/forms/AddVitalsForm";
 import AddTreatmentForm from "./pages/nurse/forms/AddTreatmentForm";
@@ -78,6 +82,13 @@ const App = () => {
                 </ProtectedRoute>
               } />
               
+              {/* Super Admin Routes */}
+              <Route path="/superadmin/dashboard" element={
+                <ProtectedRoute allowedRoles={['superadmin']}>
+                  <SuperAdminDashboard />
+                </ProtectedRoute>
+              } />
+              
               {/* Admin Routes */}
               <Route path="/admin/dashboard" element={
                 <ProtectedRoute allowedRoles={['admin']}>
@@ -95,6 +106,13 @@ const App = () => {
                 </ProtectedRoute>
               } />
               
+              {/* Finance Routes */}
+              <Route path="/finance/bills" element={
+                <ProtectedRoute allowedRoles={['finance']}>
+                  <FinanceBills />
+                </ProtectedRoute>
+              } />
+              
               {/* Nurse Routes */}
               <Route path="/nurse/patients" element={
                 <ProtectedRoute allowedRoles={['nurse']}>
@@ -109,11 +127,6 @@ const App = () => {
               <Route path="/nurse/patients/:id/update" element={
                 <ProtectedRoute allowedRoles={['nurse']}>
                   <UpdatePatient />
-                </ProtectedRoute>
-              } />
-              <Route path="/nurse/patients/:id/bill" element={
-                <ProtectedRoute allowedRoles={['nurse']}>
-                  <HospitalBill />
                 </ProtectedRoute>
               } />
               <Route path="/nurse/patients/:id/vitals/new" element={
@@ -146,6 +159,18 @@ const App = () => {
               <Route path="/kin/patient" element={
                 <ProtectedRoute allowedRoles={['kin']}>
                   <KinPatientView />
+                </ProtectedRoute>
+              } />
+              
+              {/* Finance Routes */}
+              <Route path="/finance/bills" element={
+                <ProtectedRoute allowedRoles={['finance']}>
+                  <FinanceBills />
+                </ProtectedRoute>
+              } />
+              <Route path="/finance/bills/:id" element={
+                <ProtectedRoute allowedRoles={['finance']}>
+                  <HospitalBill />
                 </ProtectedRoute>
               } />
               

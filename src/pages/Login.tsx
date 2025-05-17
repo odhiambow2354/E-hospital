@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocation, Navigate } from "react-router-dom";
 
@@ -11,9 +11,27 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hospitalName, setHospitalName] = useState("Kisumu Specialist");
   const { isAuthenticated, login } = useAuth();
   const location = useLocation();
   const from = location.state?.from || "/";
+
+  useEffect(() => {
+    // In a real app, we would get this from the URL or query params
+    // For now, let's simulate getting the hospital name from the email domain
+    if (email.includes('@')) {
+      const domain = email.split('@')[1].split('.')[0];
+      if (domain === 'knh') {
+        setHospitalName("Kenyatta National Hospital");
+      } else if (domain === 'nairobi') {
+        setHospitalName("Nairobi Hospital");
+      } else if (domain === 'aga') {
+        setHospitalName("Aga Khan Hospital");
+      } else {
+        setHospitalName("Kisumu Specialist Hospital");
+      }
+    }
+  }, [email]);
 
   // If user is already authenticated, redirect to previous location or home
   if (isAuthenticated) {
@@ -37,8 +55,8 @@ const Login = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">Welcome to  </h1>
-          <p className="text-gray-600">Kisumu Specialist Hospital Virtual Portal</p>
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">Welcome to</h1>
+          <p className="text-gray-600 text-xl font-semibold">{hospitalName} Virtual Portal</p>
         </div>
         
         <Card className="shadow-lg">
@@ -77,9 +95,11 @@ const Login = () => {
               <div className="rounded-lg bg-blue-50 p-3 text-sm">
                 <h3 className="font-medium text-primary mb-1">Demo Accounts:</h3>
                 <ul className="space-y-1 text-gray-700 text-xs">
-                  <li>Admin: admin@hospital.com (enter password)</li>
-                  <li>Nurse: nurse@hospital.com (enter password)</li>
-                  <li>Family: family@hospital.com (enter password)</li>
+                  <li>SuperAdmin: superadmin@system.com (password: superadmin123)</li>
+                  <li>Admin: admin@hospital.com (password: admin123)</li>
+                  <li>Nurse: nurse@hospital.com (password: nurse123)</li>
+                  <li>Family: family@knh.com (password: family123)</li>
+                  <li>Finance: finance@hospital.com (password: finance123)</li>
                 </ul>
               </div>
             </CardContent>
