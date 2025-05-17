@@ -1,27 +1,26 @@
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
 const Unauthorized = () => {
   const { user } = useAuth();
   
-  // Determine where to redirect based on user role
-  const getRedirectPath = () => {
-    if (!user) return '/';
+  // First, check if user is authenticated and redirect them directly
+  // to their appropriate dashboard instead of showing Access Denied
+  if (user) {
+    const routes: Record<string, string> = {
+      superadmin: '/superadmin/dashboard',
+      admin: '/admin/dashboard',
+      nurse: '/nurse/patients',
+      kin: '/kin/patient',
+      finance: '/finance/bills',
+    };
     
-    switch (user.role) {
-      case 'admin':
-        return '/admin/dashboard';
-      case 'nurse':
-        return '/nurse/patients';
-      case 'kin':
-        return '/kin/patient';
-      default:
-        return '/';
-    }
-  };
+    return <Navigate to={routes[user.role]} replace />;
+  }
   
+  // Only show the unauthorized page if there's no authenticated user
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 p-4">
       <div className="text-center max-w-md">
@@ -47,7 +46,7 @@ const Unauthorized = () => {
             You don't have permission to access this page. Please contact your administrator if you believe this is an error.
           </p>
           <Button asChild>
-            <Link to={getRedirectPath()}>Return to Allowed Page</Link>
+            <Link to="/">Return to Home</Link>
           </Button>
         </div>
       </div>

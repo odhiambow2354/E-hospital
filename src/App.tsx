@@ -26,6 +26,7 @@ import NotFound from "./pages/NotFound";
 
 // New Pages
 import SuperAdminDashboard from "./pages/superadmin/Dashboard";
+import AddHospital from "./pages/superadmin/AddHospital";
 import FinanceBills from "./pages/finance/Bills";
 
 // Nurse form pages
@@ -86,6 +87,11 @@ const App = () => {
               <Route path="/superadmin/dashboard" element={
                 <ProtectedRoute allowedRoles={['superadmin']}>
                   <SuperAdminDashboard />
+                </ProtectedRoute>
+              } />
+              <Route path="/superadmin/hospitals/new" element={
+                <ProtectedRoute allowedRoles={['superadmin']}>
+                  <AddHospital />
                 </ProtectedRoute>
               } />
               

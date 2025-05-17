@@ -7,6 +7,16 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocation, Navigate } from "react-router-dom";
 
+// Mock hospitals data for next of kin email matching
+const HOSPITAL_MAP = {
+  'knh.com': "Kenyatta National Hospital",
+  'nairobi.com': "Nairobi Hospital",
+  'aga.com': "Aga Khan Hospital",
+  'kisumu.com': "Kisumu Specialist Hospital",
+  'eldoret.com': "Eldoret Referral Hospital",
+  'mombasa.com': "Mombasa General Hospital",
+};
+
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,18 +29,21 @@ const Login = () => {
   // We'll let AuthContext handle the proper redirect based on role
 
   useEffect(() => {
-    // In a real app, we would get this from the URL or query params
-    // For now, let's simulate getting the hospital name from the email domain
+    // If email looks like it belongs to a kin based on domain, update hospital name
     if (email.includes('@')) {
-      const domain = email.split('@')[1].split('.')[0];
-      if (domain === 'knh') {
+      const domain = email.split('@')[1];
+      
+      // Check if this domain is in our hospital map
+      for (const [hospitalDomain, name] of Object.entries(HOSPITAL_MAP)) {
+        if (domain.includes(hospitalDomain)) {
+          setHospitalName(name);
+          break;
+        }
+      }
+      
+      // Special case for the demo credentials shown on the form
+      if (email === "family@knh.com") {
         setHospitalName("Kenyatta National Hospital");
-      } else if (domain === 'nairobi') {
-        setHospitalName("Nairobi Hospital");
-      } else if (domain === 'aga') {
-        setHospitalName("Aga Khan Hospital");
-      } else {
-        setHospitalName("Kisumu Specialist Hospital");
       }
     }
   }, [email]);

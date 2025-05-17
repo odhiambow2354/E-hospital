@@ -47,7 +47,7 @@ const relationshipOptions = [
   "Other"
 ];
 
-// Mock hospitals data
+// Mock hospitals data - We'll merge this with any superadmin added hospitals
 const MOCK_HOSPITALS: Hospital[] = [
   {
     id: "hosp-001",
@@ -83,6 +83,20 @@ const MOCK_HOSPITALS: Hospital[] = [
     updatedAt: new Date().toISOString()
   }
 ];
+
+// Additional superadmin added hospitals (In a real app, this would come from an API/database)
+// We'll simulate by checking localStorage
+const getSuperAdminAddedHospitals = (): Hospital[] => {
+  try {
+    const savedHospitals = localStorage.getItem("superadmin_hospitals");
+    if (savedHospitals) {
+      return JSON.parse(savedHospitals);
+    }
+  } catch (error) {
+    console.error("Error loading hospitals from localStorage:", error);
+  }
+  return [];
+};
 
 // Form schema with validation
 const formSchema = z.object({
@@ -128,7 +142,7 @@ const AddPatient = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hospitals, setHospitals] = useState<Hospital[]>(MOCK_HOSPITALS);
+  const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [selectedHospital, setSelectedHospital] = useState<Hospital | null>(null);
   const { user } = useAuth();
 
@@ -151,17 +165,22 @@ const AddPatient = () => {
       doctorSpecialization: "",
     },
   });
-
+  
+  // Load all hospitals, combining mock and superadmin added ones
   useEffect(() => {
+    const superadminHospitals = getSuperAdminAddedHospitals();
+    const allHospitals = [...MOCK_HOSPITALS, ...superadminHospitals];
+    setHospitals(allHospitals);
+    
     // If user has a hospitalId, select that hospital
     if (user?.hospitalId) {
-      const userHospital = hospitals.find(h => h.id === user.hospitalId);
+      const userHospital = allHospitals.find(h => h.id === user.hospitalId);
       if (userHospital) {
         setSelectedHospital(userHospital);
         form.setValue("hospitalId", userHospital.id);
       }
     }
-  }, [user, hospitals, form]);
+  }, [user, form]);
 
   // When hospital selection changes, update the selected hospital
   useEffect(() => {
