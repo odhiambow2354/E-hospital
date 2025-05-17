@@ -1,7 +1,7 @@
-
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { User, UserRole, Notification } from "@/types";
 import { useToast } from "@/components/ui/use-toast";
+import { useNavigate } from "react-router-dom";
 
 interface AuthContextType {
   user: User | null;
@@ -92,6 +92,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState(true);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const savedUser = localStorage.getItem("user");
@@ -122,7 +123,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       kin: "/kin/patient",
       finance: "/finance/bills",
     };
-    window.location.href = routes[user.role];
+    navigate(routes[user.role]);
   };
 
   const login = async (email: string, password: string) => {
@@ -145,7 +146,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         description: `Welcome back, ${foundUser.name}`,
       });
 
-      redirectAfterLogin();
+      // Use the navigator directly rather than redirectAfterLogin
+      // This ensures we're using the user we just set
+      const routes: Record<UserRole, string> = {
+        superadmin: "/superadmin/dashboard",
+        admin: "/admin/dashboard",
+        nurse: "/nurse/patients",
+        kin: "/kin/patient",
+        finance: "/finance/bills",
+      };
+      navigate(routes[userWithoutPassword.role]);
     } catch (error) {
       console.error("Login error:", error);
       toast({

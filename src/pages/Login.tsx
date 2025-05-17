@@ -12,9 +12,11 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hospitalName, setHospitalName] = useState("Kisumu Specialist");
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated, login, user } = useAuth();
   const location = useLocation();
-  const from = location.state?.from || "/";
+  
+  // Remove "from" to avoid redirect overrides
+  // We'll let AuthContext handle the proper redirect based on role
 
   useEffect(() => {
     // In a real app, we would get this from the URL or query params
@@ -33,9 +35,16 @@ const Login = () => {
     }
   }, [email]);
 
-  // If user is already authenticated, redirect to previous location or home
-  if (isAuthenticated) {
-    return <Navigate to={from} replace />;
+  // If user is already authenticated, redirect based on role
+  if (isAuthenticated && user) {
+    const routes: Record<string, string> = {
+      superadmin: "/superadmin/dashboard",
+      admin: "/admin/dashboard",
+      nurse: "/nurse/patients",
+      kin: "/kin/patient",
+      finance: "/finance/bills",
+    };
+    return <Navigate to={routes[user.role]} replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,7 +54,7 @@ const Login = () => {
     setIsSubmitting(true);
     try {
       await login(email, password);
-      // Note: The navigation is now handled within the login function in AuthContext
+      // Login function in AuthContext now handles navigation
     } finally {
       setIsSubmitting(false);
     }
