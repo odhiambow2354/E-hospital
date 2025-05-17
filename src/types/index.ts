@@ -155,3 +155,34 @@ export interface Investigation {
   createdAt: string;
   updatedAt: string;
 }
+
+// Adding the missing Bill and BillItem interfaces
+export interface BillItem {
+  id: string;
+  description: string;
+  amount: number;
+  date: string;
+  category: 'room' | 'medication' | 'procedure' | 'consultation' | 'other';
+}
+
+export interface Bill {
+  id: string;
+  patientId: string;
+  totalAmount: number;
+  paidAmount: number;
+  dueDate: string;
+  status: 'pending' | 'partial' | 'paid' | 'overdue';
+  items: BillItem[];
+}
+
+// Adding the Alert interface
+export interface Alert {
+  id: string;
+  patientId: string;
+  timestamp: string;
+  message: string;
+  type: 'emergency' | 'reminder' | 'info';
+  status: 'active' | 'acknowledged' | 'resolved';
+  acknowledgedBy?: string;
+  acknowledgedAt?: string;
+}

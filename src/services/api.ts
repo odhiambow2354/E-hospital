@@ -1,3 +1,4 @@
+
 import { Patient, VitalSigns, Treatment, Medication, Investigation, Bill, Alert, PatientStatus } from '@/types';
 
 // Mock data for frontend development
@@ -6,54 +7,78 @@ const MOCK_PATIENTS: Patient[] = [
     id: '1',
     name: 'John Doe',
     age: 40,
-    gender: 'male',
+    gender: 'Male', // Fixed case
+    hospitalId: '1',
     roomNumber: '301',
     admissionDate: '2025-04-12',
     diagnosis: 'Pneumonia',
     nextOfKin: {
       id: '101',
+      patientId: '1', // Added missing required field
       name: 'Jane Doe',
       relationship: 'Wife',
       phone: '+254777777777',
-      phoneNumber: '555-123-4567', // Added the phoneNumber field
-      email: 'family@example.com'
+      phoneNumber: '555-123-4567',
+      email: 'family@example.com',
+      createdAt: '2025-04-12T00:00:00', // Added missing required field
+      updatedAt: '2025-04-12T00:00:00'  // Added missing required field
     },
     doctor: {
       id: '201',
       name: 'Dr. Sarah Job',
-      specialization: 'Pulmonology'
+      specialization: 'Pulmonology',
+      createdAt: '2025-01-01T00:00:00', // Added missing required field
+      updatedAt: '2025-01-01T00:00:00'  // Added missing required field
     },
-    isActive: true
+    status: 'Stable',
+    isActive: true,
+    dateOfBirth: '1985-05-10',
+    createdAt: '2025-04-12T00:00:00',
+    updatedAt: '2025-04-12T00:00:00'
   },
   {
     id: '2',
     name: 'Mary Makau',
     age: 67,
-    gender: 'female',
+    gender: 'Female', // Fixed case
+    hospitalId: '1',
     roomNumber: '205',
     admissionDate: '2025-05-03',
     diagnosis: 'Hip fracture',
     doctor: {
       id: '202',
       name: 'Dr. Robert Moseti',
-      specialization: 'Orthopedics'
+      specialization: 'Orthopedics',
+      createdAt: '2025-01-01T00:00:00', // Added missing required field
+      updatedAt: '2025-01-01T00:00:00'  // Added missing required field
     },
-    isActive: true
+    status: 'Stable',
+    isActive: true,
+    dateOfBirth: '1958-02-15',
+    createdAt: '2025-05-03T00:00:00',
+    updatedAt: '2025-05-03T00:00:00'
   },
   {
     id: '3',
     name: 'David Maina',
     age: 32,
-    gender: 'male',
+    gender: 'Male', // Fixed case
+    hospitalId: '1',
     roomNumber: '118',
     admissionDate: '2025-05-10',
     diagnosis: 'Appendicitis',
     doctor: {
       id: '203',
       name: 'Dr. Emily Gor',
-      specialization: 'General Surgery'
+      specialization: 'General Surgery',
+      createdAt: '2025-01-01T00:00:00', // Added missing required field
+      updatedAt: '2025-01-01T00:00:00'  // Added missing required field
     },
-    isActive: false
+    status: 'Improving',
+    isActive: false,
+    dateOfBirth: '1993-08-22',
+    createdAt: '2025-05-10T00:00:00',
+    updatedAt: '2025-05-10T00:00:00'
   }
 ];
 
@@ -70,7 +95,9 @@ const MOCK_VITALS: Record<string, VitalSigns[]> = {
       bloodSugar: 110,
       respiratoryRate: 18,
       oxygenSaturation: 94,
-      painLevel: 3
+      painLevel: 3,
+      createdAt: '2025-05-15T08:30:00', // Added missing required field
+      updatedAt: '2025-05-15T08:30:00'  // Added missing required field
     },
     {
       id: 'v2',
@@ -83,7 +110,9 @@ const MOCK_VITALS: Record<string, VitalSigns[]> = {
       bloodSugar: 105,
       respiratoryRate: 16,
       oxygenSaturation: 96,
-      painLevel: 2
+      painLevel: 2,
+      createdAt: '2025-05-15T14:30:00', // Added missing required field
+      updatedAt: '2025-05-15T14:30:00'  // Added missing required field
     },
     {
       id: 'v3',
@@ -96,7 +125,9 @@ const MOCK_VITALS: Record<string, VitalSigns[]> = {
       bloodSugar: 100,
       respiratoryRate: 15,
       oxygenSaturation: 97,
-      painLevel: 1
+      painLevel: 1,
+      createdAt: '2025-05-15T20:30:00', // Added missing required field
+      updatedAt: '2025-05-15T20:30:00'  // Added missing required field
     }
   ],
   '2': [
@@ -110,7 +141,9 @@ const MOCK_VITALS: Record<string, VitalSigns[]> = {
       heartRate: 75,
       respiratoryRate: 16,
       oxygenSaturation: 98,
-      painLevel: 4
+      painLevel: 4,
+      createdAt: '2025-05-15T09:00:00', // Added missing required field
+      updatedAt: '2025-05-15T09:00:00'  // Added missing required field
     }
   ]
 };
@@ -124,7 +157,9 @@ const MOCK_TREATMENTS: Record<string, Treatment[]> = {
       description: 'IV Antibiotic administration',
       performedBy: 'Nurse Smith',
       type: 'medication',
-      status: 'completed'
+      status: 'completed',
+      createdAt: '2025-05-15T10:00:00', // Added missing required field
+      updatedAt: '2025-05-15T10:00:00'  // Added missing required field
     },
     {
       id: 't2',
@@ -134,7 +169,9 @@ const MOCK_TREATMENTS: Record<string, Treatment[]> = {
       performedBy: 'Dr. Wilson',
       type: 'test',
       status: 'completed',
-      results: 'Showing improvement in lung infiltrates'
+      results: 'Showing improvement in lung infiltrates',
+      createdAt: '2025-05-15T16:00:00', // Added missing required field
+      updatedAt: '2025-05-15T16:00:00'  // Added missing required field
     },
     {
       id: 't3',
@@ -143,7 +180,9 @@ const MOCK_TREATMENTS: Record<string, Treatment[]> = {
       description: 'Blood culture',
       performedBy: 'Lab technician',
       type: 'test',
-      status: 'scheduled'
+      status: 'scheduled',
+      createdAt: '2025-05-15T10:00:00', // Added missing required field
+      updatedAt: '2025-05-15T10:00:00'  // Added missing required field
     }
   ],
   '2': [
@@ -154,7 +193,9 @@ const MOCK_TREATMENTS: Record<string, Treatment[]> = {
       description: 'Physical therapy session',
       performedBy: 'PT Johnson',
       type: 'procedure',
-      status: 'completed'
+      status: 'completed',
+      createdAt: '2025-05-15T11:30:00', // Added missing required field
+      updatedAt: '2025-05-15T11:30:00'  // Added missing required field
     }
   ]
 };
@@ -170,7 +211,9 @@ const MOCK_MEDICATIONS: Record<string, Medication[]> = {
       startDate: '2025-05-13',
       endDate: '2025-05-18',
       instructions: 'Take with food',
-      status: 'active'
+      status: 'active',
+      createdAt: '2025-05-13T00:00:00', // Added missing required field
+      updatedAt: '2025-05-13T00:00:00'  // Added missing required field
     },
     {
       id: 'm2',
@@ -180,7 +223,9 @@ const MOCK_MEDICATIONS: Record<string, Medication[]> = {
       frequency: 'Every 6 hours as needed',
       startDate: '2025-05-13',
       instructions: 'For fever or pain',
-      status: 'active'
+      status: 'active',
+      createdAt: '2025-05-13T00:00:00', // Added missing required field
+      updatedAt: '2025-05-13T00:00:00'  // Added missing required field
     }
   ],
   '2': [
@@ -192,7 +237,9 @@ const MOCK_MEDICATIONS: Record<string, Medication[]> = {
       frequency: 'Every 6 hours as needed',
       startDate: '2025-05-03',
       instructions: 'For pain management',
-      status: 'active'
+      status: 'active',
+      createdAt: '2025-05-03T00:00:00', // Added missing required field
+      updatedAt: '2025-05-03T00:00:00'  // Added missing required field
     },
     {
       id: 'm4',
@@ -202,7 +249,9 @@ const MOCK_MEDICATIONS: Record<string, Medication[]> = {
       frequency: 'Once daily',
       startDate: '2025-05-03',
       instructions: 'Subcutaneous injection',
-      status: 'active'
+      status: 'active',
+      createdAt: '2025-05-03T00:00:00', // Added missing required field
+      updatedAt: '2025-05-03T00:00:00'  // Added missing required field
     }
   ]
 };
@@ -213,29 +262,41 @@ const MOCK_INVESTIGATIONS: Record<string, Investigation[]> = {
       id: 'i1',
       patientId: '1',
       type: 'blood-test',
+      date: '2025-05-13',
       orderedDate: '2025-05-13',
       scheduledDate: '2025-05-13',
       status: 'completed',
       results: 'WBC elevated, CRP elevated',
-      resultAvailableDate: '2025-05-14'
+      result: 'WBC elevated, CRP elevated',
+      resultAvailableDate: '2025-05-14',
+      createdAt: '2025-05-13T00:00:00', // Added missing required field
+      updatedAt: '2025-05-13T00:00:00'  // Added missing required field
     },
     {
       id: 'i2',
       patientId: '1',
       type: 'x-ray',
+      date: '2025-05-13',
       orderedDate: '2025-05-13',
       scheduledDate: '2025-05-13',
       status: 'completed',
       results: 'Bilateral lung infiltrates consistent with pneumonia',
-      resultAvailableDate: '2025-05-13'
+      result: 'Bilateral lung infiltrates consistent with pneumonia',
+      resultAvailableDate: '2025-05-13',
+      createdAt: '2025-05-13T00:00:00', // Added missing required field
+      updatedAt: '2025-05-13T00:00:00'  // Added missing required field
     },
     {
       id: 'i3',
       patientId: '1',
       type: 'blood-test',
+      date: '2025-05-16',
       orderedDate: '2025-05-16',
       scheduledDate: '2025-05-16',
-      status: 'scheduled'
+      status: 'scheduled',
+      result: '',
+      createdAt: '2025-05-16T00:00:00', // Added missing required field
+      updatedAt: '2025-05-16T00:00:00'  // Added missing required field
     }
   ],
   '2': [
@@ -243,21 +304,29 @@ const MOCK_INVESTIGATIONS: Record<string, Investigation[]> = {
       id: 'i4',
       patientId: '2',
       type: 'x-ray',
+      date: '2025-05-03',
       orderedDate: '2025-05-03',
       scheduledDate: '2025-05-03',
       status: 'completed',
       results: 'Right hip fracture',
-      resultAvailableDate: '2025-05-03'
+      result: 'Right hip fracture',
+      resultAvailableDate: '2025-05-03',
+      createdAt: '2025-05-03T00:00:00', // Added missing required field
+      updatedAt: '2025-05-03T00:00:00'  // Added missing required field
     },
     {
       id: 'i5',
       patientId: '2',
       type: 'blood-test',
+      date: '2025-05-04',
       orderedDate: '2025-05-03',
       scheduledDate: '2025-05-04',
       status: 'completed',
       results: 'Normal CBC, Electrolytes within range',
-      resultAvailableDate: '2025-05-04'
+      result: 'Normal CBC, Electrolytes within range',
+      resultAvailableDate: '2025-05-04',
+      createdAt: '2025-05-04T00:00:00', // Added missing required field
+      updatedAt: '2025-05-04T00:00:00'  // Added missing required field
     }
   ]
 };
@@ -365,7 +434,9 @@ const MOCK_STATUS: Record<string, PatientStatus[]> = {
       mobility: 'bedridden',
       eating: 'normal',
       consciousness: 'alert',
-      notes: 'Patient experiencing shortness of breath on exertion'
+      notes: 'Patient experiencing shortness of breath on exertion',
+      createdAt: '2025-05-15T08:30:00', // Added missing required field
+      updatedAt: '2025-05-15T08:30:00'  // Added missing required field
     },
     {
       id: 'ps2',
@@ -375,7 +446,9 @@ const MOCK_STATUS: Record<string, PatientStatus[]> = {
       mobility: 'assisted',
       eating: 'normal',
       consciousness: 'alert',
-      notes: 'Improvement in respiratory symptoms after medication'
+      notes: 'Improvement in respiratory symptoms after medication',
+      createdAt: '2025-05-15T20:30:00', // Added missing required field
+      updatedAt: '2025-05-15T20:30:00'  // Added missing required field
     }
   ],
   '2': [
@@ -387,7 +460,9 @@ const MOCK_STATUS: Record<string, PatientStatus[]> = {
       mobility: 'assisted',
       eating: 'normal',
       consciousness: 'alert',
-      notes: 'Needs assistance to move from bed to chair'
+      notes: 'Needs assistance to move from bed to chair',
+      createdAt: '2025-05-15T09:00:00', // Added missing required field
+      updatedAt: '2025-05-15T09:00:00'  // Added missing required field
     }
   ]
 };

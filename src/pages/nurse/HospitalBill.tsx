@@ -3,12 +3,12 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Patient, Bill, BillItem } from "@/types";
+import { Patient, Bill, BillItem } from "@/types"; // Fixed import
 import { getPatient, getPatientBill, updateBill } from "@/services/api";
 import { useToast } from "@/components/ui/use-toast";
 import { format } from "date-fns";

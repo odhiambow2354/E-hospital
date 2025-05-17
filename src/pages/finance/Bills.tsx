@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
 import { Search, Filter, Plus, DollarSign } from "lucide-react";
-import { Bill, Patient } from "@/types";
+import { Bill, Patient } from "@/types"; // Fixed import
 import { getPatients } from "@/services/api";
 
 // Mock bills data
@@ -121,6 +121,7 @@ const MOCK_BILLS: Bill[] = [
   }
 ];
 
+// Define BillWithPatientName interface that extends Bill
 interface BillWithPatientName extends Bill {
   patientName: string;
 }

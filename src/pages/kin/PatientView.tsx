@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -11,7 +10,7 @@ import {
   Medication,
   PatientStatus,
   Investigation,
-  Bill
+  Bill 
 } from "@/types";
 import { 
   getPatient, 
