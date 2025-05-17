@@ -58,9 +58,14 @@ const AddHospital = () => {
       // Generate a unique ID and timestamps
       const newHospital: Hospital = {
         id: `hosp-${Date.now()}`,
-        ...values,
+        name: values.name, // Ensure this is not optional
+        location: values.location, // Ensure this is not optional
+        contactNumber: values.contactNumber, // Ensure this is not optional
+        email: values.email, // Ensure this is not optional
+        website: values.website || "", // Provide default value for optional fields
+        isActive: values.isActive,
         createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
       };
       
       // In a real application, this would be an API call
