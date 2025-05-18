@@ -10,10 +10,17 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
-import { Search, Filter, Plus, DollarSign } from "lucide-react";
-import { Bill, Patient } from "@/types";
+import { Search, Filter, Plus, DollarSign, MoreVertical, Eye, Receipt, CreditCard } from "lucide-react";
+import { Bill, Patient, BillItem } from "@/types";
 import { getPatients } from "@/services/api";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
 
 // Mock bills data
 const MOCK_BILLS: Bill[] = [
@@ -127,6 +134,17 @@ interface BillWithPatientName extends Bill {
   patientName: string;
 }
 
+// Helper to get stored bills from localStorage
+const getStoredBills = (): Bill[] => {
+  try {
+    const storedBills = localStorage.getItem("finance_bills");
+    return storedBills ? JSON.parse(storedBills) : [];
+  } catch (error) {
+    console.error("Error getting stored bills:", error);
+    return [];
+  }
+};
+
 const FinanceBills = () => {
   const [bills, setBills] = useState<BillWithPatientName[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -134,6 +152,14 @@ const FinanceBills = () => {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [showAddBillDialog, setShowAddBillDialog] = useState(false);
   const [selectedPatient, setSelectedPatient] = useState<string>("");
+  const [showAddBillItemDialog, setShowAddBillItemDialog] = useState(false);
+  const [selectedBillId, setSelectedBillId] = useState<string | null>(null);
+  const [billItem, setBillItem] = useState<Partial<BillItem>>({
+    description: "",
+    amount: 0,
+    category: "room",
+    date: new Date().toISOString().split('T')[0],
+  });
   const { toast } = useToast();
   const navigate = useNavigate();
   
@@ -143,11 +169,17 @@ const FinanceBills = () => {
         const patientsData = await getPatients();
         setPatients(patientsData);
         
-        // Add patient names to bills, ensuring no Unknown Patient entries
-        const billsWithPatientNames = MOCK_BILLS.map(bill => {
+        // Get stored bills from localStorage
+        const storedBills = getStoredBills();
+        
+        // Combine mock bills with stored bills
+        const allBills = [...MOCK_BILLS, ...storedBills];
+        
+        // Add patient names to bills
+        const billsWithPatientNames = allBills.map(bill => {
           const patient = patientsData.find(p => p.id === bill.patientId);
           
-          // Skip bills that don't have a matching patient
+          // Only include bills that have a matching patient
           if (!patient) {
             return null;
           }
@@ -191,14 +223,111 @@ const FinanceBills = () => {
       return;
     }
     
+    // Create a new bill
+    const newBill: Bill = {
+      id: `bill-${Date.now()}`,
+      patientId: selectedPatient,
+      totalAmount: 0,
+      paidAmount: 0,
+      dueDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // due in 15 days
+      status: "pending",
+      items: []
+    };
+    
+    // Add patient name to bill
+    const patient = patients.find(p => p.id === selectedPatient);
+    if (!patient) {
+      toast({
+        title: "Error",
+        description: "Selected patient not found",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Save to localStorage
+    const storedBills = getStoredBills();
+    localStorage.setItem("finance_bills", JSON.stringify([...storedBills, newBill]));
+    
+    // Add to bills state
+    const billWithPatientName: BillWithPatientName = {
+      ...newBill,
+      patientName: patient.name
+    };
+    
+    setBills(prevBills => [...prevBills, billWithPatientName]);
+    
     toast({
       title: "Success",
-      description: "Redirecting to create bill",
+      description: "New bill created successfully",
     });
     
-    // Navigate to the hospital bill page for the selected patient
-    navigate(`/finance/bills/${selectedPatient}`);
+    // Close dialog and reset selected patient
     setShowAddBillDialog(false);
+    setSelectedPatient("");
+  };
+
+  const handleAddBillItem = () => {
+    if (!selectedBillId || !billItem.description || !billItem.amount) {
+      toast({
+        title: "Error",
+        description: "Please fill out all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Find the selected bill
+    const updatedBills = bills.map(bill => {
+      if (bill.id === selectedBillId) {
+        // Create new item
+        const newItem: BillItem = {
+          id: `item-${Date.now()}`,
+          description: billItem.description!,
+          amount: billItem.amount!,
+          category: billItem.category || "other",
+          date: billItem.date || new Date().toISOString().split('T')[0]
+        };
+        
+        // Add item to bill
+        const updatedItems = [...bill.items, newItem];
+        const totalAmount = updatedItems.reduce((sum, item) => sum + item.amount, 0);
+        
+        // Return updated bill
+        return {
+          ...bill,
+          items: updatedItems,
+          totalAmount
+        };
+      }
+      return bill;
+    });
+    
+    // Update bills state
+    setBills(updatedBills);
+    
+    // Save to localStorage (only the ones that aren't mock bills)
+    const mockBillIds = MOCK_BILLS.map(b => b.id);
+    const billsToSave = updatedBills
+      .filter(b => !mockBillIds.includes(b.id))
+      .map(({ patientName, ...bill }) => bill); // Remove patientName property
+      
+    localStorage.setItem("finance_bills", JSON.stringify(billsToSave));
+    
+    toast({
+      title: "Success",
+      description: "Bill item added successfully",
+    });
+    
+    // Close dialog and reset form
+    setShowAddBillItemDialog(false);
+    setSelectedBillId(null);
+    setBillItem({
+      description: "",
+      amount: 0,
+      category: "room",
+      date: new Date().toISOString().split('T')[0],
+    });
   };
   
   const getBadgeVariant = (status: string) => {
@@ -218,7 +347,7 @@ const FinanceBills = () => {
   
   return (
     <AppShell>
-      <div className="space-y-4 md:space-y-6">
+      <div className="space-y-4 md:space-y-6 p-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold mb-1 md:mb-2">Patient Billing</h1>
@@ -326,70 +455,86 @@ const FinanceBills = () => {
           </CardHeader>
           <CardContent>
             <ScrollArea className="h-[calc(100vh-400px)] md:h-auto">
-              <div className="w-full">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b">
-                      <th className="text-left py-3 px-2">Bill ID</th>
-                      <th className="text-left py-3 px-2">Patient</th>
-                      <th className="text-left py-3 px-2 hidden md:table-cell">Due Date</th>
-                      <th className="text-right py-3 px-2 hidden md:table-cell">Amount</th>
-                      <th className="text-right py-3 px-2">Balance</th>
-                      <th className="text-center py-3 px-2">Status</th>
-                      <th className="text-right py-3 px-2">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredBills.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="text-center py-6 text-muted-foreground">
-                          No bills found.
-                        </td>
-                      </tr>
-                    ) : (
-                      filteredBills.map((bill) => (
-                        <tr key={bill.id} className="border-b">
-                          <td className="py-3 px-2">{bill.id}</td>
-                          <td className="py-3 px-2">{bill.patientName}</td>
-                          <td className="py-3 px-2 hidden md:table-cell">
-                            {new Date(bill.dueDate).toLocaleDateString()}
-                          </td>
-                          <td className="py-3 px-2 text-right hidden md:table-cell">
-                            {new Intl.NumberFormat("en-US", { 
-                              style: "currency", 
-                              currency: "KES",
-                              minimumFractionDigits: 0,
-                              maximumFractionDigits: 0 
-                            }).format(bill.totalAmount)}
-                          </td>
-                          <td className="py-3 px-2 text-right">
-                            {new Intl.NumberFormat("en-US", { 
-                              style: "currency", 
-                              currency: "KES",
-                              minimumFractionDigits: 0,
-                              maximumFractionDigits: 0 
-                            }).format(bill.totalAmount - bill.paidAmount)}
-                          </td>
-                          <td className="py-3 px-2 text-center">
-                            <Badge variant={getBadgeVariant(bill.status)} className="capitalize">
-                              {bill.status}
-                            </Badge>
-                          </td>
-                          <td className="py-3 px-2 text-right">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => navigate(`/finance/bills/${bill.patientId}`)}
-                            >
-                              View
-                            </Button>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Bill ID</TableHead>
+                    <TableHead>Patient</TableHead>
+                    <TableHead className="hidden md:table-cell">Due Date</TableHead>
+                    <TableHead className="hidden md:table-cell text-right">Amount</TableHead>
+                    <TableHead className="text-right">Balance</TableHead>
+                    <TableHead className="text-center">Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredBills.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-6 text-muted-foreground">
+                        No bills found.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredBills.map((bill) => (
+                      <TableRow key={bill.id}>
+                        <TableCell>{bill.id}</TableCell>
+                        <TableCell>{bill.patientName}</TableCell>
+                        <TableCell className="hidden md:table-cell">
+                          {new Date(bill.dueDate).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell text-right">
+                          {new Intl.NumberFormat("en-US", { 
+                            style: "currency", 
+                            currency: "KES",
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 0 
+                          }).format(bill.totalAmount)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {new Intl.NumberFormat("en-US", { 
+                            style: "currency", 
+                            currency: "KES",
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 0 
+                          }).format(bill.totalAmount - bill.paidAmount)}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Badge variant={getBadgeVariant(bill.status)} className="capitalize">
+                            {bill.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                <span className="sr-only">Open menu</span>
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => navigate(`/finance/bills/${bill.patientId}`)}>
+                                <Eye className="mr-2 h-4 w-4" />
+                                <span>View Details</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => {
+                                setSelectedBillId(bill.id);
+                                setShowAddBillItemDialog(true);
+                              }}>
+                                <Receipt className="mr-2 h-4 w-4" />
+                                <span>Add Item</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => navigate(`/finance/bills/${bill.patientId}/payment`)}>
+                                <CreditCard className="mr-2 h-4 w-4" />
+                                <span>Record Payment</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
             </ScrollArea>
           </CardContent>
         </Card>
@@ -435,6 +580,84 @@ const FinanceBills = () => {
             </Button>
             <Button onClick={handleAddBill}>
               Create Bill
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Add Bill Item Dialog */}
+      <Dialog open={showAddBillItemDialog} onOpenChange={setShowAddBillItemDialog}>
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add Bill Item</DialogTitle>
+            <DialogDescription>
+              Add a new item to the patient's bill.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="description">Description</Label>
+              <Input
+                id="description"
+                value={billItem.description}
+                onChange={(e) => setBillItem({...billItem, description: e.target.value})}
+                placeholder="e.g., Consultation, Medication, Lab Test"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="amount">Amount (KES)</Label>
+              <Input
+                id="amount"
+                type="number"
+                min="0"
+                value={billItem.amount}
+                onChange={(e) => setBillItem({...billItem, amount: parseFloat(e.target.value)})}
+                placeholder="0"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="category">Category</Label>
+              <Select
+                value={billItem.category}
+                onValueChange={(value) => setBillItem({...billItem, category: value})}
+              >
+                <SelectTrigger id="category">
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="room">Room Charges</SelectItem>
+                  <SelectItem value="consultation">Consultation</SelectItem>
+                  <SelectItem value="procedure">Procedure/Surgery</SelectItem>
+                  <SelectItem value="medication">Medication</SelectItem>
+                  <SelectItem value="lab">Laboratory</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="date">Date</Label>
+              <Input
+                id="date"
+                type="date"
+                value={billItem.date}
+                onChange={(e) => setBillItem({...billItem, date: e.target.value})}
+              />
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setShowAddBillItemDialog(false);
+              setSelectedBillId(null);
+            }}>
+              Cancel
+            </Button>
+            <Button onClick={handleAddBillItem}>
+              Add Item
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -94,6 +94,16 @@ const App = () => {
                   <AddHospital />
                 </ProtectedRoute>
               } />
+              <Route path="/superadmin/hospitals/:id" element={
+                <ProtectedRoute allowedRoles={['superadmin']}>
+                  <AddHospital />
+                </ProtectedRoute>
+              } />
+              <Route path="/superadmin/hospitals/:id/edit" element={
+                <ProtectedRoute allowedRoles={['superadmin']}>
+                  <AddHospital />
+                </ProtectedRoute>
+              } />
               
               {/* Admin Routes */}
               <Route path="/admin/dashboard" element={
@@ -116,6 +126,16 @@ const App = () => {
               <Route path="/finance/bills" element={
                 <ProtectedRoute allowedRoles={['finance']}>
                   <FinanceBills />
+                </ProtectedRoute>
+              } />
+              <Route path="/finance/bills/:id" element={
+                <ProtectedRoute allowedRoles={['finance']}>
+                  <HospitalBill />
+                </ProtectedRoute>
+              } />
+              <Route path="/finance/bills/:id/payment" element={
+                <ProtectedRoute allowedRoles={['finance']}>
+                  <HospitalBill />
                 </ProtectedRoute>
               } />
               
@@ -165,18 +185,6 @@ const App = () => {
               <Route path="/kin/patient" element={
                 <ProtectedRoute allowedRoles={['kin']}>
                   <KinPatientView />
-                </ProtectedRoute>
-              } />
-              
-              {/* Finance Routes */}
-              <Route path="/finance/bills" element={
-                <ProtectedRoute allowedRoles={['finance']}>
-                  <FinanceBills />
-                </ProtectedRoute>
-              } />
-              <Route path="/finance/bills/:id" element={
-                <ProtectedRoute allowedRoles={['finance']}>
-                  <HospitalBill />
                 </ProtectedRoute>
               } />
               

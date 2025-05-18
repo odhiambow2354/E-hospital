@@ -6,11 +6,30 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Hospital } from "@/types";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, MoreVertical, Eye, Pencil, Trash2 } from "lucide-react";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/components/ui/use-toast";
 
 const SuperAdminDashboard = () => {
   const { user } = useAuth();
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
+  const [hospitalToDelete, setHospitalToDelete] = useState<Hospital | null>(null);
+  const { toast } = useToast();
 
   // Mock hospitals and load any superadmin added ones
   const MOCK_HOSPITALS: Hospital[] = [
@@ -61,6 +80,36 @@ const SuperAdminDashboard = () => {
     }
   }, []);
 
+  const handleDeleteHospital = (hospital: Hospital) => {
+    try {
+      const updatedHospitals = hospitals.filter((h) => h.id !== hospital.id);
+      
+      // Find which ones were added by the superadmin
+      const mockIds = MOCK_HOSPITALS.map(h => h.id);
+      const superadminAddedHospitals = updatedHospitals.filter(h => !mockIds.includes(h.id));
+      
+      // Save only the superadmin added hospitals to local storage
+      localStorage.setItem("superadmin_hospitals", JSON.stringify(superadminAddedHospitals));
+      
+      // Update the state with all hospitals
+      setHospitals(updatedHospitals);
+      
+      toast({
+        title: "Hospital deleted",
+        description: `${hospital.name} has been removed from the system.`,
+      });
+    } catch (error) {
+      console.error("Error deleting hospital:", error);
+      toast({
+        title: "Error",
+        description: "Failed to delete hospital.",
+        variant: "destructive",
+      });
+    }
+    
+    setHospitalToDelete(null);
+  };
+
   return (
     <AppShell>
       <div className="container mx-auto px-4 py-6">
@@ -69,11 +118,18 @@ const SuperAdminDashboard = () => {
             <h1 className="text-3xl font-bold">Super Admin Dashboard</h1>
             <p className="text-gray-500 mt-1">Manage system-wide settings and hospitals</p>
           </div>
-          <Button asChild>
-            <Link to="/superadmin/hospitals/new">
-              <PlusIcon className="h-4 w-4 mr-2" /> Add Hospital
-            </Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild variant="outline">
+              <Link to="/settings">
+                Settings
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to="/superadmin/hospitals/new">
+                <PlusIcon className="h-4 w-4 mr-2" /> Add Hospital
+              </Link>
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
@@ -119,9 +175,10 @@ const SuperAdminDashboard = () => {
                 <tr className="bg-gray-100">
                   <th className="py-3 px-4 text-left">Name</th>
                   <th className="py-3 px-4 text-left">Location</th>
-                  <th className="py-3 px-4 text-left">Contact</th>
-                  <th className="py-3 px-4 text-left">Email</th>
+                  <th className="py-3 px-4 text-left hidden md:table-cell">Contact</th>
+                  <th className="py-3 px-4 text-left hidden md:table-cell">Email</th>
                   <th className="py-3 px-4 text-center">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -129,8 +186,8 @@ const SuperAdminDashboard = () => {
                   <tr key={hospital.id} className="border-t">
                     <td className="py-3 px-4 font-medium">{hospital.name}</td>
                     <td className="py-3 px-4">{hospital.location}</td>
-                    <td className="py-3 px-4">{hospital.contactNumber}</td>
-                    <td className="py-3 px-4">{hospital.email}</td>
+                    <td className="py-3 px-4 hidden md:table-cell">{hospital.contactNumber}</td>
+                    <td className="py-3 px-4 hidden md:table-cell">{hospital.email}</td>
                     <td className="py-3 px-4 text-center">
                       {hospital.isActive ? (
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
@@ -141,6 +198,37 @@ const SuperAdminDashboard = () => {
                           Inactive
                         </span>
                       )}
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                            <span className="sr-only">Open menu</span>
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem asChild>
+                            <Link to={`/superadmin/hospitals/${hospital.id}`} className="flex items-center">
+                              <Eye className="mr-2 h-4 w-4" />
+                              <span>View Details</span>
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link to={`/superadmin/hospitals/${hospital.id}/edit`} className="flex items-center">
+                              <Pencil className="mr-2 h-4 w-4" />
+                              <span>Edit Hospital</span>
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={() => setHospitalToDelete(hospital)}
+                            className="flex items-center text-red-600 focus:text-red-600"
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            <span>Delete Hospital</span>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </td>
                   </tr>
                 ))}
@@ -155,6 +243,27 @@ const SuperAdminDashboard = () => {
           )}
         </div>
       </div>
+      
+      <AlertDialog open={!!hospitalToDelete} onOpenChange={() => setHospitalToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete {hospitalToDelete?.name} from the system.
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => hospitalToDelete && handleDeleteHospital(hospitalToDelete)}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppShell>
   );
 };

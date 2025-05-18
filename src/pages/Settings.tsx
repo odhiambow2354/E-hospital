@@ -9,6 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -25,10 +26,15 @@ const Settings = () => {
   const [theme, setTheme] = useState("light");
   const [language, setLanguage] = useState("en");
   const [autoLogout, setAutoLogout] = useState("30");
+  const [systemName, setSystemName] = useState("Vistal Health Portal");
+  const [appLogo, setAppLogo] = useState("");
+  const [termsOfService, setTermsOfService] = useState("");
+  const [privacyPolicy, setPrivacyPolicy] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
-  // Check if user is admin
+  // Check if user is admin or superadmin
   const isAdmin = user?.role === 'admin';
+  const isSuperAdmin = user?.role === 'superadmin';
 
   const handleSavePassword = async () => {
     if (newPassword !== confirmPassword) {
@@ -84,16 +90,42 @@ const Settings = () => {
     }, 1000);
   };
 
+  const handleSaveBrandingSettings = async () => {
+    setIsSaving(true);
+    // Simulate API call
+    setTimeout(() => {
+      toast({
+        title: "Branding settings saved",
+        description: "System branding has been updated successfully.",
+      });
+      setIsSaving(false);
+    }, 1000);
+  };
+
+  const handleSaveLegalSettings = async () => {
+    setIsSaving(true);
+    // Simulate API call
+    setTimeout(() => {
+      toast({
+        title: "Legal documents updated",
+        description: "Terms of service and privacy policy have been updated.",
+      });
+      setIsSaving(false);
+    }, 1000);
+  };
+
   return (
     <AppShell>
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-3xl mx-auto px-4">
         <h1 className="text-3xl font-bold mb-6">Settings</h1>
         
-        <Tabs defaultValue="account">
-          <TabsList className="mb-4 w-full max-w-md">
-            <TabsTrigger value="account" className="flex-1">Account</TabsTrigger>
-            <TabsTrigger value="notifications" className="flex-1">Notifications</TabsTrigger>
-            {isAdmin && <TabsTrigger value="system" className="flex-1">System</TabsTrigger>}
+        <Tabs defaultValue="account" className="w-full">
+          <TabsList className="mb-4 w-full max-w-lg grid grid-cols-2 md:grid-cols-4">
+            <TabsTrigger value="account">Account</TabsTrigger>
+            <TabsTrigger value="notifications">Notifications</TabsTrigger>
+            {(isAdmin || isSuperAdmin) && <TabsTrigger value="system">System</TabsTrigger>}
+            {isSuperAdmin && <TabsTrigger value="branding">Branding</TabsTrigger>}
+            {isSuperAdmin && <TabsTrigger value="legal">Legal</TabsTrigger>}
           </TabsList>
           
           <TabsContent value="account">
@@ -203,13 +235,13 @@ const Settings = () => {
             </Card>
           </TabsContent>
           
-          {isAdmin && (
+          {(isAdmin || isSuperAdmin) && (
             <TabsContent value="system">
               <Card>
                 <CardHeader>
                   <CardTitle>System Settings</CardTitle>
                   <CardDescription>
-                    Configure system-wide settings (Admin only)
+                    Configure system-wide settings
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -259,6 +291,85 @@ const Settings = () => {
                 <CardFooter className="justify-end">
                   <Button onClick={handleSaveSystemSettings} disabled={isSaving}>
                     {isSaving ? "Saving..." : "Save System Settings"}
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
+          )}
+
+          {isSuperAdmin && (
+            <TabsContent value="branding">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Branding Settings</CardTitle>
+                  <CardDescription>
+                    Customize the portal branding for all hospitals
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="system-name">System Name</Label>
+                    <Input 
+                      id="system-name" 
+                      value={systemName}
+                      onChange={(e) => setSystemName(e.target.value)} 
+                    />
+                  </div>
+                  
+                  <div className="grid gap-2">
+                    <Label htmlFor="app-logo">Logo URL</Label>
+                    <Input 
+                      id="app-logo" 
+                      value={appLogo}
+                      placeholder="https://example.com/logo.png"
+                      onChange={(e) => setAppLogo(e.target.value)} 
+                    />
+                  </div>
+                </CardContent>
+                <CardFooter className="justify-end">
+                  <Button onClick={handleSaveBrandingSettings} disabled={isSaving}>
+                    {isSaving ? "Saving..." : "Save Branding"}
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
+          )}
+
+          {isSuperAdmin && (
+            <TabsContent value="legal">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Legal Documents</CardTitle>
+                  <CardDescription>
+                    Update terms of service and privacy policy
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="terms-of-service">Terms of Service</Label>
+                    <Textarea 
+                      id="terms-of-service" 
+                      rows={6}
+                      value={termsOfService}
+                      placeholder="Enter your terms of service text here..."
+                      onChange={(e) => setTermsOfService(e.target.value)} 
+                    />
+                  </div>
+                  
+                  <div className="grid gap-2">
+                    <Label htmlFor="privacy-policy">Privacy Policy</Label>
+                    <Textarea 
+                      id="privacy-policy" 
+                      rows={6}
+                      value={privacyPolicy}
+                      placeholder="Enter your privacy policy text here..."
+                      onChange={(e) => setPrivacyPolicy(e.target.value)} 
+                    />
+                  </div>
+                </CardContent>
+                <CardFooter className="justify-end">
+                  <Button onClick={handleSaveLegalSettings} disabled={isSaving}>
+                    {isSaving ? "Saving..." : "Save Legal Documents"}
                   </Button>
                 </CardFooter>
               </Card>
