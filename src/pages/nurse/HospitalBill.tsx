@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +21,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { DollarSign, Plus, Trash } from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 const HospitalBill = () => {
   const { id } = useParams<{ id: string }>();
@@ -259,12 +258,12 @@ const HospitalBill = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="p-4 rounded-md bg-muted">
                     <div className="text-sm text-muted-foreground">Total Amount</div>
-                    <div className="text-2xl font-bold">KES {bill.totalAmount.toFixed(0)}</div>
+                    <div className="text-2xl font-bold">KES {bill.totalAmount.toFixed(2)}</div>
                   </div>
                   
                   <div className="p-4 rounded-md bg-muted">
                     <div className="text-sm text-muted-foreground">Paid Amount</div>
-                    <div className="text-2xl font-bold">KES {bill.paidAmount.toFixed(0)}</div>
+                    <div className="text-2xl font-bold">KES {bill.paidAmount.toFixed(2)}</div>
                   </div>
                   
                   <div className="p-4 rounded-md bg-muted">
@@ -277,8 +276,8 @@ const HospitalBill = () => {
                 
                 <div className="mt-6">
                   <h3 className="text-lg font-medium mb-2">Add Payment</h3>
-                  <div className="flex flex-col md:flex-row items-end gap-4">
-                    <div className="space-y-2 w-full md:flex-1">
+                  <div className="flex items-end gap-4">
+                    <div className="space-y-2 flex-1">
                       <Label htmlFor="paymentAmount">Payment Amount (KES)</Label>
                       <Input
                         id="paymentAmount"
@@ -292,7 +291,7 @@ const HospitalBill = () => {
                     <Button 
                       onClick={handleAddPayment} 
                       disabled={!paymentAmount}
-                      className="w-full md:w-auto mb-[2px]"
+                      className="mb-[2px]"
                     >
                       Record Payment
                     </Button>
@@ -373,65 +372,63 @@ const HospitalBill = () => {
                   
                   <Separator />
                   
-                  <ScrollArea className="h-[300px]">
-                    <div className="w-full">
-                      <Table>
-                        <TableHeader>
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Description</TableHead>
+                          <TableHead>Category</TableHead>
+                          <TableHead>Date</TableHead>
+                          <TableHead className="text-right">Amount</TableHead>
+                          <TableHead className="w-[50px]"></TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {bill.items.length === 0 ? (
                           <TableRow>
-                            <TableHead>Description</TableHead>
-                            <TableHead>Category</TableHead>
-                            <TableHead>Date</TableHead>
-                            <TableHead className="text-right">Amount</TableHead>
-                            <TableHead className="w-[50px]"></TableHead>
+                            <TableCell colSpan={5} className="text-center py-6 text-muted-foreground">
+                              No items added to this bill yet.
+                            </TableCell>
                           </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {bill.items.length === 0 ? (
-                            <TableRow>
-                              <TableCell colSpan={5} className="text-center py-6 text-muted-foreground">
-                                No items added to this bill yet.
+                        ) : (
+                          bill.items.map((item) => (
+                            <TableRow key={item.id}>
+                              <TableCell>{item.description}</TableCell>
+                              <TableCell className="capitalize">{item.category}</TableCell>
+                              <TableCell>{format(new Date(item.date), 'MMM d, yyyy')}</TableCell>
+                              <TableCell className="text-right font-medium">
+                                KES {item.amount.toFixed(2)}
+                              </TableCell>
+                              <TableCell>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => removeBillItem(item.id)}
+                                >
+                                  <Trash className="h-4 w-4" />
+                                </Button>
                               </TableCell>
                             </TableRow>
-                          ) : (
-                            bill.items.map((item) => (
-                              <TableRow key={item.id}>
-                                <TableCell>{item.description}</TableCell>
-                                <TableCell className="capitalize">{item.category}</TableCell>
-                                <TableCell>{format(new Date(item.date), 'MMM d, yyyy')}</TableCell>
-                                <TableCell className="text-right font-medium">
-                                  KES {item.amount.toFixed(0)}
-                                </TableCell>
-                                <TableCell>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => removeBillItem(item.id)}
-                                  >
-                                    <Trash className="h-4 w-4" />
-                                  </Button>
-                                </TableCell>
-                              </TableRow>
-                            ))
-                          )}
-                          
-                          <TableRow className="border-t-2">
-                            <TableCell colSpan={3} className="text-right font-bold">
-                              Total:
-                            </TableCell>
-                            <TableCell className="text-right font-bold">
-                              KES {bill.totalAmount.toFixed(0)}
-                            </TableCell>
-                            <TableCell></TableCell>
-                          </TableRow>
-                        </TableBody>
-                      </Table>
-                    </div>
-                  </ScrollArea>
+                          ))
+                        )}
+                        
+                        <TableRow className="border-t-2">
+                          <TableCell colSpan={3} className="text-right font-bold">
+                            Total:
+                          </TableCell>
+                          <TableCell className="text-right font-bold">
+                            KES {bill.totalAmount.toFixed(2)}
+                          </TableCell>
+                          <TableCell></TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </div>
                 </div>
               </CardContent>
             </Card>
             
-            <div className="flex justify-end gap-4 pb-6">
+            <div className="flex justify-end gap-4">
               <Button 
                 variant="outline" 
                 onClick={() => navigate(`/nurse/patients/${id}`)}

@@ -1,157 +1,182 @@
+
 import { useState } from "react";
-import { useToast } from "@/components/ui/use-toast";
+import { useNavigate, useParams } from "react-router-dom";
+import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Investigation } from "@/types";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/components/ui/use-toast";
 import { addInvestigation } from "@/services/api";
+import { ArrowLeft } from "lucide-react";
 
-interface AddInvestigationFormProps {
-  patientId: string;
-  onSuccess: (investigation: Investigation) => void;
-  handleClose: () => void;
-}
-
-const AddInvestigationForm = ({ patientId, onSuccess, handleClose }: AddInvestigationFormProps) => {
+const AddInvestigationForm = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { toast } = useToast();
-  const [formData, setFormData] = useState({
-    type: "",
-    orderedDate: new Date().toISOString().split('T')[0],
-    scheduledDate: new Date().toISOString().split('T')[0],
-    status: "ordered" as "ordered" | "scheduled" | "completed" | "cancelled",
+  const [loading, setLoading] = useState(false);
+  
+  const today = new Date().toISOString().split('T')[0];
+  
+  const [investigation, setInvestigation] = useState({
+    type: "blood-test",
+    orderedDate: today,
+    scheduledDate: today,
+    status: "ordered"
   });
-  const [isSubmitting, setSubmitting] = useState(false);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prevData => ({
-      ...prevData,
-      [name]: value,
-    }));
+  
+  const handleSelectChange = (name: string, value: string) => {
+    setInvestigation({
+      ...investigation,
+      [name]: value
+    });
   };
-
+  
+  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInvestigation({
+      ...investigation,
+      [e.target.name]: e.target.value
+    });
+  };
+  
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.type || !formData.orderedDate) {
-      toast({
-        title: "Error",
-        description: "Please fill all required fields.",
-        variant: "destructive"
-      });
-      return;
-    }
+    if (!id) return;
     
-    setSubmitting(true);
+    setLoading(true);
     try {
-      const newInvestigation = await addInvestigation({
-        patientId,
-        type: formData.type,
-        orderedDate: formData.orderedDate,
-        scheduledDate: formData.scheduledDate || "",
-        status: formData.status,
-        date: formData.scheduledDate || formData.orderedDate, // Added missing required field
-        result: "", // Added missing required field
-        createdAt: new Date().toISOString(), // Added missing required field
-        updatedAt: new Date().toISOString()  // Added missing required field
+      await addInvestigation({
+        patientId: id,
+        type: investigation.type,
+        orderedDate: investigation.orderedDate,
+        scheduledDate: investigation.scheduledDate,
+        status: investigation.status as "ordered" | "scheduled" | "completed" | "cancelled"
       });
       
       toast({
         title: "Success",
-        description: "Investigation has been added successfully."
+        description: "Investigation added successfully",
       });
       
-      onSuccess(newInvestigation);
-      handleClose();
+      navigate(`/nurse/patients/${id}`);
     } catch (error) {
       console.error("Error adding investigation:", error);
       toast({
         title: "Error",
-        description: "Failed to add investigation. Please try again.",
-        variant: "destructive"
+        description: "Failed to add investigation",
+        variant: "destructive",
       });
     } finally {
-      setSubmitting(false);
+      setLoading(false);
     }
   };
-
+  
   return (
-    <DialogContent className="sm:max-w-[425px]">
-      <DialogHeader>
-        <DialogTitle>Add Investigation</DialogTitle>
-        <DialogDescription>
-          Record a new medical investigation for the patient.
-        </DialogDescription>
-      </DialogHeader>
-      <form onSubmit={handleSubmit} className="grid gap-4 py-4">
-        <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="type" className="text-right">
-            Test Type
-          </Label>
-          <Input
-            type="text"
-            id="type"
-            name="type"
-            value={formData.type}
-            onChange={handleChange}
-            className="col-span-3"
-          />
-        </div>
-        <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="orderedDate" className="text-right">
-            Ordered Date
-          </Label>
-          <Input
-            type="date"
-            id="orderedDate"
-            name="orderedDate"
-            value={formData.orderedDate}
-            onChange={handleChange}
-            className="col-span-3"
-          />
-        </div>
-        <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="scheduledDate" className="text-right">
-            Scheduled Date
-          </Label>
-          <Input
-            type="date"
-            id="scheduledDate"
-            name="scheduledDate"
-            value={formData.scheduledDate}
-            onChange={handleChange}
-            className="col-span-3"
-          />
-        </div>
-        <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="status" className="text-right">
-            Status
-          </Label>
-          <select
-            id="status"
-            name="status"
-            value={formData.status}
-            onChange={handleChange}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 col-span-3"
+    <AppShell>
+      <div className="space-y-4">
+        <div className="flex items-center">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => navigate(`/nurse/patients/${id}`)}
+            className="mr-2"
           >
-            <option value="ordered">Ordered</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-        </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="secondary">
-              Cancel
-            </Button>
-          </DialogClose>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Adding..." : "Add Investigation"}
+            <ArrowLeft className="h-4 w-4 mr-1" />
+            Back
           </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
+          <h1 className="text-2xl font-bold">Add Investigation</h1>
+        </div>
+        
+        <Card>
+          <CardHeader>
+            <CardTitle>Test Details</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="type">Type of Investigation</Label>
+                  <Select 
+                    value={investigation.type} 
+                    onValueChange={(value) => handleSelectChange("type", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="blood-test">Blood Test</SelectItem>
+                      <SelectItem value="x-ray">X-Ray</SelectItem>
+                      <SelectItem value="mri">MRI</SelectItem>
+                      <SelectItem value="ct-scan">CT Scan</SelectItem>
+                      <SelectItem value="ultrasound">Ultrasound</SelectItem>
+                      <SelectItem value="ecg">ECG</SelectItem>
+                      <SelectItem value="urine-test">Urine Test</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="orderedDate">Ordered Date</Label>
+                  <Input
+                    id="orderedDate"
+                    name="orderedDate"
+                    type="date"
+                    value={investigation.orderedDate}
+                    onChange={handleDateChange}
+                    required
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="scheduledDate">Scheduled Date</Label>
+                  <Input
+                    id="scheduledDate"
+                    name="scheduledDate"
+                    type="date"
+                    value={investigation.scheduledDate}
+                    onChange={handleDateChange}
+                    required
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="status">Status</Label>
+                  <Select 
+                    value={investigation.status} 
+                    onValueChange={(value) => handleSelectChange("status", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ordered">Ordered</SelectItem>
+                      <SelectItem value="scheduled">Scheduled</SelectItem>
+                      <SelectItem value="completed">Completed</SelectItem>
+                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => navigate(`/nurse/patients/${id}`)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={loading}>
+                  {loading ? "Saving..." : "Add Test"}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </AppShell>
   );
 };
 

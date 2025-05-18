@@ -1,251 +1,201 @@
+
 import { useState } from "react";
-import { useToast } from "@/components/ui/use-toast";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { useNavigate, useParams } from "react-router-dom";
+import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import * as z from "zod";
-import { PatientStatusRecord } from "@/types";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/components/ui/use-toast";
 import { updatePatientStatus } from "@/services/api";
+import { ArrowLeft } from "lucide-react";
 
-const formSchema = z.object({
-  breathing: z.enum(['normal', 'difficulty', 'assisted']),
-  mobility: z.enum(['normal', 'limited', 'bedridden', 'assisted']),
-  eating: z.enum(['normal', 'limited', 'assisted', 'tube']),
-  consciousness: z.enum(['alert', 'confused', 'drowsy', 'unconscious']),
-  notes: z.string().optional(),
-});
-
-interface UpdatePatientStatusFormProps {
-  patientId: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSuccess: (status: PatientStatusRecord) => void;
-}
-
-const UpdatePatientStatusForm = ({ patientId, open, onOpenChange, onSuccess }: UpdatePatientStatusFormProps) => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
+const UpdatePatientStatusForm = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
   
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      breathing: "normal",
-      mobility: "normal",
-      eating: "normal",
-      consciousness: "alert",
-      notes: "",
-    },
+  const [status, setStatus] = useState({
+    breathing: "normal",
+    mobility: "normal",
+    eating: "normal",
+    consciousness: "alert",
+    notes: ""
   });
   
-  const handleClose = () => {
-    form.reset();
-    onOpenChange(false);
+  const handleSelectChange = (name: string, value: string) => {
+    setStatus({
+      ...status,
+      [name]: value
+    });
   };
-
+  
+  const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setStatus({
+      ...status,
+      notes: e.target.value
+    });
+  };
+  
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    if (!id) return;
     
+    setLoading(true);
     try {
-      const timestamp = new Date().toISOString();
-      
-      // Ensure consciousness is one of the allowed values
-      const consciousness = form.getValues("consciousness") as "alert" | "confused" | "drowsy" | "unconscious";
-      
-      const newStatus = await updatePatientStatus({
-        patientId,
-        timestamp,
-        breathing: form.getValues("breathing"),
-        mobility: form.getValues("mobility"),
-        eating: form.getValues("eating"),
-        consciousness: consciousness, // Use the properly typed value
-        notes: form.getValues("notes") || "",
-        createdAt: timestamp, // Added missing required field
-        updatedAt: timestamp  // Added missing required field
+      await updatePatientStatus({
+        patientId: id,
+        timestamp: new Date().toISOString(),
+        breathing: status.breathing as "normal" | "difficulty" | "assisted",
+        mobility: status.mobility as "normal" | "limited" | "bedridden" | "assisted",
+        eating: status.eating as "normal" | "limited" | "assisted" | "tube",
+        consciousness: status.consciousness as "alert" | "drowsy" | "confused" | "unconscious",
+        notes: status.notes
       });
       
       toast({
         title: "Success",
-        description: "Patient status has been updated successfully."
+        description: "Patient status updated successfully",
       });
       
-      onSuccess(newStatus);
-      handleClose();
+      navigate(`/nurse/patients/${id}`);
     } catch (error) {
       console.error("Error updating patient status:", error);
       toast({
         title: "Error",
-        description: "Failed to update patient status. Please try again.",
-        variant: "destructive"
+        description: "Failed to update patient status",
+        variant: "destructive",
       });
     } finally {
-      setIsSubmitting(false);
+      setLoading(false);
     }
   };
-
+  
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Update Patient Status</DialogTitle>
-          <DialogDescription>
-            Record the latest status and condition of the patient.
-          </DialogDescription>
-        </DialogHeader>
+    <AppShell>
+      <div className="space-y-4">
+        <div className="flex items-center">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => navigate(`/nurse/patients/${id}`)}
+            className="mr-2"
+          >
+            <ArrowLeft className="h-4 w-4 mr-1" />
+            Back
+          </Button>
+          <h1 className="text-2xl font-bold">Update Patient Status</h1>
+        </div>
         
-        <Form {...form}>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="breathing"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Breathing</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select breathing" />
-                      </SelectTrigger>
-                    </FormControl>
+        <Card>
+          <CardHeader>
+            <CardTitle>Patient Status</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="breathing">Breathing</Label>
+                  <Select 
+                    value={status.breathing} 
+                    onValueChange={(value) => handleSelectChange("breathing", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select breathing status" />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="normal">Normal</SelectItem>
                       <SelectItem value="difficulty">Difficulty</SelectItem>
                       <SelectItem value="assisted">Assisted</SelectItem>
                     </SelectContent>
                   </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            <FormField
-              control={form.control}
-              name="mobility"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Mobility</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select mobility" />
-                      </SelectTrigger>
-                    </FormControl>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="mobility">Mobility</Label>
+                  <Select 
+                    value={status.mobility} 
+                    onValueChange={(value) => handleSelectChange("mobility", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select mobility status" />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="normal">Normal</SelectItem>
                       <SelectItem value="limited">Limited</SelectItem>
+                      <SelectItem value="assisted">Assisted</SelectItem>
                       <SelectItem value="bedridden">Bedridden</SelectItem>
-                      <SelectItem value="assisted">Assisted</SelectItem>
                     </SelectContent>
                   </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            <FormField
-              control={form.control}
-              name="eating"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Eating</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select eating" />
-                      </SelectTrigger>
-                    </FormControl>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="eating">Eating</Label>
+                  <Select 
+                    value={status.eating} 
+                    onValueChange={(value) => handleSelectChange("eating", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select eating status" />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="normal">Normal</SelectItem>
                       <SelectItem value="limited">Limited</SelectItem>
                       <SelectItem value="assisted">Assisted</SelectItem>
-                      <SelectItem value="tube">Tube</SelectItem>
+                      <SelectItem value="tube">Tube Feeding</SelectItem>
                     </SelectContent>
                   </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            <FormField
-              control={form.control}
-              name="consciousness"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Consciousness</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select consciousness" />
-                      </SelectTrigger>
-                    </FormControl>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="consciousness">Consciousness</Label>
+                  <Select 
+                    value={status.consciousness} 
+                    onValueChange={(value) => handleSelectChange("consciousness", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select consciousness status" />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="alert">Alert</SelectItem>
-                      <SelectItem value="confused">Confused</SelectItem>
                       <SelectItem value="drowsy">Drowsy</SelectItem>
+                      <SelectItem value="confused">Confused</SelectItem>
                       <SelectItem value="unconscious">Unconscious</SelectItem>
                     </SelectContent>
                   </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            <FormField
-              control={form.control}
-              name="notes"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Notes</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Any additional notes about the patient's condition?"
-                      className="resize-none"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={handleClose}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Updating..." : "Update Status"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="notes">Notes</Label>
+                <Textarea
+                  id="notes"
+                  value={status.notes}
+                  onChange={handleNotesChange}
+                  placeholder="Additional notes about patient's condition"
+                  rows={3}
+                />
+              </div>
+              
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => navigate(`/nurse/patients/${id}`)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={loading}>
+                  {loading ? "Saving..." : "Update Status"}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </AppShell>
   );
 };
 
